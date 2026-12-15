@@ -55,7 +55,7 @@ function Widget() {
   return (
     <section className="panel" aria-label="Checklist du rendez-vous">
       <header className="head drag">
-        <Icon name="drag" size={14} style={{ color: '#6b7280' }} />
+        <Icon name="drag" size={14} style={{ color: '#737373' }} />
         <span className={`rec${s.pause ? ' paused' : ''}`} />
         <span className="time">{temps}</span>
         <span className="name">{nom}</span>

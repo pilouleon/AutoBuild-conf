@@ -217,8 +217,8 @@ function Calendrier({ rdvs }: { rdvs: Rdv[] }) {
           const inMonth = d.getMonth() === mois.getMonth()
           const list = rdvs.filter((r) => startOfDay(new Date(r.debut)) === startOfDay(d)).sort((a, b) => a.debut.localeCompare(b.debut))
           return (
-            <div key={d.toISOString()} style={{ minHeight: 104, padding: 6, borderBottom: '1px solid var(--line-3)', borderRight: '1px solid var(--line-3)', background: inMonth ? '#fff' : '#fafbfc' }}>
-              <span className="xs" style={{ display: 'inline-grid', placeItems: 'center', width: 24, height: 24, borderRadius: 99, fontWeight: 600, color: startOfDay(d) === today ? '#fff' : inMonth ? 'var(--ink-2)' : 'var(--ink-4)', background: startOfDay(d) === today ? 'var(--rec)' : 'transparent' }}>
+            <div key={d.toISOString()} style={{ minHeight: 104, padding: 6, borderBottom: '1px solid var(--line-3)', borderRight: '1px solid var(--line-3)', background: inMonth ? '#fff' : 'var(--sidebar)' }}>
+              <span className="xs" style={{ display: 'inline-grid', placeItems: 'center', width: 24, height: 24, borderRadius: 99, fontWeight: 600, color: startOfDay(d) === today ? '#fff' : inMonth ? 'var(--ink-2)' : 'var(--ink-4)', background: startOfDay(d) === today ? 'var(--accent)' : 'transparent' }}>
                 {d.getDate()}
               </span>
               {list.map((r) => {

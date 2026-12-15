@@ -51,7 +51,7 @@ export function EnCours({ live }: { live: SessionState }) {
 
         <Card title="Maquette" action={<span className="badge wip">{mq.pct} %</span>}>
           <div style={{ padding: '14px 20px 6px' }}>
-            <Progress pct={mq.pct} tone="indigo" />
+            <Progress pct={mq.pct} tone="ink" />
           </div>
           <ol className="steps-list" style={{ padding: '14px 20px' }}>
             {mq.etapes.map((e) => (

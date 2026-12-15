@@ -52,8 +52,8 @@ export function Templates() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 18 }}>
         {visibles.map((t) => (
           <a key={t.id} href={href({ page: 'template', id: t.id })} className="card" style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ padding: 18, background: `${t.couleur ?? '#475569'}12`, display: 'grid', placeItems: 'center' }}>
-              <MiniMaquette couleur={t.couleur ?? '#475569'} layout={t.layout} width={230} />
+            <div style={{ padding: 18, background: `${t.couleur ?? '#525252'}12`, display: 'grid', placeItems: 'center' }}>
+              <MiniMaquette couleur={t.couleur ?? '#525252'} layout={t.layout} width={230} />
             </div>
             <div style={{ padding: '14px 18px 16px' }} className="stack">
               <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -105,9 +105,9 @@ export function TemplateDetail({ id, pageId }: { id: string; pageId?: string }) 
         <section style={{ background: '#fff', borderBottom: '1px solid var(--line)', padding: '22px 32px 0' }}>
           <div className="row wrap" style={{ justifyContent: 'space-between', gap: 16 }}>
             <div className="row" style={{ gap: 16 }}>
-              <MiniMaquette couleur={t.couleur ?? '#475569'} layout={t.layout} width={96} />
+              <MiniMaquette couleur={t.couleur ?? '#525252'} layout={t.layout} width={96} />
               <div>
-                <h1 style={{ fontSize: 22, fontWeight: 700 }}>{t.name}</h1>
+                <h1 style={{ fontSize: 22, fontWeight: 600 }}>{t.name}</h1>
                 <p className="muted">
                   {t.source === 'agence' ? 'Template de l’agence' : 'Template intégré'} · {pluriel(t.pages.length, 'page')} · utilisé dans {pluriel(usage, 'rendez-vous', 'rendez-vous')}
                 </p>
@@ -184,7 +184,7 @@ export function TemplateDetail({ id, pageId }: { id: string; pageId?: string }) 
               <p className="xs muted">
                 {sel.kind === 'entite' ? 'Liste et fiches' : sel.kind === 'tableau-de-bord' ? 'Tableau de bord' : 'Page'} · {sel.niveau === 'base' ? 'base' : 'option'}
               </p>
-              <h2 style={{ fontSize: 18, fontWeight: 700 }}>{sel.label}</h2>
+              <h2 style={{ fontSize: 18, fontWeight: 600 }}>{sel.label}</h2>
             </div>
             <button className="iconbtn" aria-label="Fermer le détail" onClick={() => go({ page: 'template', id: t.id })}>
               <Icon name="x" />

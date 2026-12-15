@@ -39,7 +39,7 @@ export function Prospects({ id, onNew }: { id?: string; onNew: (prospectId?: str
     <div style={{ display: 'flex', flex: 1, minHeight: 0, height: '100%' }}>
       <section aria-label="Liste des prospects" style={{ width: 320, flexShrink: 0, borderRight: '1px solid var(--line)', background: '#fff', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
         <div style={{ padding: '22px 20px 12px' }} className="stack">
-          <h1 style={{ fontSize: 20, fontWeight: 700 }}>Prospects · {data.prospects.length}</h1>
+          <h1 style={{ fontSize: 20, fontWeight: 600 }}>Prospects · {data.prospects.length}</h1>
           <label className="search" style={{ minWidth: 0 }}>
             <Icon name="search" size={16} />
             <input aria-label="Rechercher un prospect" placeholder="Rechercher" value={q} onChange={(e) => setQ(e.target.value)} style={{ border: 0, background: 'transparent', outline: 'none', flex: 1, minWidth: 0 }} />
@@ -85,7 +85,7 @@ function Fiche({ p, onNew }: { p: Prospect; onNew: (prospectId?: string) => void
         <div className="row" style={{ gap: 16, minWidth: 0 }}>
           <Logo nom={p.nom} brand={b} size={56} />
           <div style={{ minWidth: 0 }}>
-            <h2 style={{ fontSize: 24, fontWeight: 700 }}>{p.nom}</h2>
+            <h2 style={{ fontSize: 24, fontWeight: 600 }}>{p.nom}</h2>
             <p className="muted">
               {[p.secteur, b?.slogan].filter(Boolean).join(' · ')}
               {p.siteUrl && (

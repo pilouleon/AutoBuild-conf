@@ -37,7 +37,7 @@ export function RdvPasse({ rdv, route, onReprise }: { rdv: Rdv; route: Extract<R
             <Logo nom={p?.nom ?? '?'} brand={rdv.brand ?? p?.brand} size={52} />
             <div style={{ minWidth: 0 }}>
               <div className="row wrap" style={{ gap: 10 }}>
-                <h1 style={{ fontSize: 22, fontWeight: 700 }}>
+                <h1 style={{ fontSize: 22, fontWeight: 600 }}>
                   {p?.nom} · {rdv.titre.toLowerCase()}
                 </h1>
                 <span className="badge ok">{rdv.maquette.versions.some((v) => v.label.startsWith('Version montrée')) ? 'Maquette montrée' : 'Terminé'}</span>
@@ -126,7 +126,7 @@ function Synthese({ rdv, pages, onReprise, present }: { rdv: Rdv; pages: Maquett
                     <span className="xs muted" style={{ display: 'block' }}>
                       {c.l}
                     </span>
-                    <span style={{ display: 'block', fontSize: 22, fontWeight: 700, marginTop: 2 }}>{c.v}</span>
+                    <span style={{ display: 'block', fontSize: 22, fontWeight: 600, marginTop: 2 }}>{c.v}</span>
                     <span className="xs muted">{c.s}</span>
                   </a>
                 ))}
@@ -164,7 +164,7 @@ function Synthese({ rdv, pages, onReprise, present }: { rdv: Rdv; pages: Maquett
         </div>
         <aside className="side">
           <section className="card" style={{ padding: 20, background: 'var(--dark)', color: '#fff', borderColor: 'var(--dark)' }} aria-label="Prochaine étape">
-            <span className="kicker" style={{ color: '#a5b4fc' }}>
+            <span className="kicker" style={{ color: '#a3a3a3' }}>
               Prochaine étape convenue
             </span>
             <p style={{ marginTop: 8, lineHeight: 1.5 }}>{suite ?? 'Pas de suite convenue pendant l’appel.'}</p>
@@ -307,7 +307,7 @@ function BriefDetail({ rdv, f }: { rdv: Rdv; f: FieldDef }) {
       <div className="sheet-head">
         <div>
           <p className="xs muted">{GROUPS.find((g) => g.id === f.groupe)?.label}</p>
-          <h2 style={{ fontSize: 18, fontWeight: 700 }}>{f.label}</h2>
+          <h2 style={{ fontSize: 18, fontWeight: 600 }}>{f.label}</h2>
         </div>
         <button className="iconbtn" aria-label="Fermer le détail" onClick={close}>
           <Icon name="x" />
@@ -450,7 +450,7 @@ function TranscriptionTab({ rdv, focus }: { rdv: Rdv; focus?: string }) {
               const ids = infos.get(s.id) ?? []
               const isFocus = focus === s.id
               return (
-                <li key={s.id} ref={isFocus ? focused : undefined} style={{ display: 'flex', gap: 16, padding: '12px 20px', borderBottom: '1px solid var(--line-3)', ...(isFocus ? { background: '#fefce8', boxShadow: 'inset 3px 0 0 #eab308' } : {}) }}>
+                <li key={s.id} ref={isFocus ? focused : undefined} style={{ display: 'flex', gap: 16, padding: '12px 20px', borderBottom: '1px solid var(--line-3)', ...(isFocus ? { background: 'var(--soft)', boxShadow: 'inset 2px 0 0 var(--ink)' } : {}) }}>
                   <span className="xs muted tabular" style={{ width: 44, paddingTop: 2 }}>
                     {formatTime(s.startMs)}
                   </span>
@@ -602,7 +602,7 @@ function MaquetteTab({ rdv, pages, present, onReprise }: { rdv: Rdv; pages: Maqu
           <ol style={{ padding: '6px 0' }}>
             {versions.map((v, i) => (
               <li key={v.id} className="rowlink" style={{ alignItems: 'flex-start', padding: '11px 18px' }}>
-                <span className="dot" style={{ marginTop: 6, background: v.id === actuelle ? 'var(--accent)' : i === versions.length - 1 ? 'var(--ok-strong)' : '#d1d5db' }} />
+                <span className="dot" style={{ marginTop: 6, background: v.id === actuelle ? 'var(--accent)' : i === versions.length - 1 ? 'var(--ok-strong)' : '#d4d4d4' }} />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span className="small strong" style={{ display: 'block' }}>
                     v{versions.length - i} · {v.label}

@@ -38,7 +38,7 @@ export function Preparation({ rdv, onStart, onEdit }: { rdv: Rdv; onStart: () =>
           <Logo nom={p?.nom ?? '?'} brand={brand} size={52} />
           <div style={{ minWidth: 0 }}>
             <div className="row wrap" style={{ gap: 10 }}>
-              <h1 style={{ fontSize: 22, fontWeight: 700 }}>
+              <h1 style={{ fontSize: 22, fontWeight: 600 }}>
                 {p?.nom} · {rdv.titre.toLowerCase()}
               </h1>
               <StatutBadge rdv={rdv} />
@@ -142,7 +142,7 @@ export function Preparation({ rdv, onStart, onEdit }: { rdv: Rdv; onStart: () =>
 
             <Card title="Maquette de départ" action={template && <a className="link" href={href({ page: 'template', id: template.id })}>Voir le template</a>}>
               <div className="row wrap" style={{ padding: 20, gap: 20, alignItems: 'flex-start' }}>
-                <MiniMaquette couleur={brand?.couleurs.primaire ?? template?.couleur ?? '#4f46e5'} layout={template?.layout} />
+                <MiniMaquette couleur={brand?.couleurs.primaire ?? template?.couleur ?? '#171717'} layout={template?.layout} />
                 <div className="stack" style={{ flex: 1, minWidth: 260 }}>
                   <p className="small" style={{ color: 'var(--ink-2)' }}>
                     {rdv.statut === 'pret'
@@ -268,30 +268,30 @@ export function Preparation({ rdv, onStart, onEdit }: { rdv: Rdv; onStart: () =>
 export function MiniMaquette({ couleur, layout, width = 220 }: { couleur: string; layout?: 'sidebar' | 'topnav'; width?: number }) {
   const h = Math.round(width * 0.62)
   return (
-    <div aria-hidden="true" style={{ width, height: h, borderRadius: 10, border: '1px solid var(--line)', background: '#f8fafc', overflow: 'hidden', display: 'flex', flexDirection: layout === 'topnav' ? 'column' : 'row', flexShrink: 0 }}>
+    <div aria-hidden="true" style={{ width, height: h, borderRadius: 10, border: '1px solid var(--line)', background: '#fafafa', overflow: 'hidden', display: 'flex', flexDirection: layout === 'topnav' ? 'column' : 'row', flexShrink: 0 }}>
       {layout === 'topnav' ? (
         <div style={{ height: 22, background: '#fff', borderBottom: '1px solid var(--line)', display: 'flex', alignItems: 'center', gap: 6, padding: '0 8px' }}>
           <span style={{ width: 12, height: 12, borderRadius: 3, background: couleur }} />
           {[28, 22, 26, 20].map((w, i) => (
-            <span key={i} style={{ width: w, height: 4, borderRadius: 2, background: i === 0 ? couleur : '#d1d5db' }} />
+            <span key={i} style={{ width: w, height: 4, borderRadius: 2, background: i === 0 ? couleur : '#d4d4d4' }} />
           ))}
         </div>
       ) : (
         <div style={{ width: '24%', background: '#fff', borderRight: '1px solid var(--line)', padding: 6, display: 'flex', flexDirection: 'column', gap: 5 }}>
           <span style={{ width: 14, height: 14, borderRadius: 4, background: couleur }} />
           {[1, 0, 0, 0, 0].map((on, i) => (
-            <span key={i} style={{ height: 5, borderRadius: 2, background: on ? couleur : '#e5e7eb', opacity: on ? 0.5 : 1 }} />
+            <span key={i} style={{ height: 5, borderRadius: 2, background: on ? couleur : '#e5e5e5', opacity: on ? 0.5 : 1 }} />
           ))}
         </div>
       )}
       <div style={{ flex: 1, padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <span style={{ width: '45%', height: 6, borderRadius: 2, background: '#cbd5e1' }} />
+        <span style={{ width: '45%', height: 6, borderRadius: 2, background: '#d4d4d4' }} />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
           {[0, 1, 2].map((i) => (
-            <span key={i} style={{ height: 18, borderRadius: 4, background: '#fff', border: '1px solid #e5e7eb' }} />
+            <span key={i} style={{ height: 18, borderRadius: 4, background: '#fff', border: '1px solid #e5e5e5' }} />
           ))}
         </div>
-        <div style={{ flex: 1, borderRadius: 4, background: '#fff', border: '1px solid #e5e7eb', display: 'flex', alignItems: 'flex-end', gap: 3, padding: 5 }}>
+        <div style={{ flex: 1, borderRadius: 4, background: '#fff', border: '1px solid #e5e5e5', display: 'flex', alignItems: 'flex-end', gap: 3, padding: 5 }}>
           {[40, 65, 50, 80, 60, 72].map((v, i) => (
             <span key={i} style={{ flex: 1, height: `${v}%`, borderRadius: 2, background: couleur, opacity: 0.8 }} />
           ))}

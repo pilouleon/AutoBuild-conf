@@ -45,7 +45,7 @@ export function Accueil({ onStart, onNew, onDemo }: { onStart: (id: string) => v
         </button>
       </div>
       {keys && (!keys.claude || !keys.gemini) && (
-        <a href={href({ page: 'reglages', section: 'ia' })} className="card" style={{ padding: '14px 20px', display: 'flex', gap: 12, alignItems: 'center', borderColor: '#fed7aa', background: 'var(--warn-soft)' }}>
+        <a href={href({ page: 'reglages', section: 'ia' })} className="card" style={{ padding: '14px 20px', display: 'flex', gap: 12, alignItems: 'center', borderColor: 'var(--warn-line)', background: 'var(--warn-soft)' }}>
           <Icon name="key" style={{ color: 'var(--warn)' }} />
           <span style={{ flex: 1 }}>
             <b>Accès IA à terminer</b>
@@ -66,7 +66,7 @@ export function Accueil({ onStart, onNew, onDemo }: { onStart: (id: string) => v
             {semaine.map((j) => (
               <div key={j.jour} style={{ display: 'flex', gap: 16, padding: '14px 24px', borderBottom: '1px solid var(--line-3)' }}>
                 <div style={{ width: 84, flexShrink: 0, paddingTop: 2 }}>
-                  <p className="xs" style={{ fontWeight: 700, textTransform: 'uppercase', color: j.jour === today ? 'var(--rec)' : 'var(--ink)' }}>
+                  <p className="xs" style={{ fontWeight: 600, textTransform: 'uppercase', color: j.jour === today ? 'var(--rec)' : 'var(--ink)' }}>
                     {jour(j.jour)}
                   </p>
                   <p className="xs muted" style={{ marginTop: 2 }}>
@@ -78,7 +78,7 @@ export function Accueil({ onStart, onNew, onDemo }: { onStart: (id: string) => v
                     const p = prospectOf(data, r)
                     return (
                       <a key={r.id} href={href({ page: 'rdv', id: r.id })} className="row" style={{ gap: 14 }}>
-                        <span className="tabular" style={{ width: 46, fontWeight: 700 }}>
+                        <span className="tabular" style={{ width: 46, fontWeight: 600 }}>
                           {heure(r.debut)}
                         </span>
                         <Logo nom={p?.nom ?? '?'} brand={r.brand ?? p?.brand} size={34} />
@@ -131,7 +131,7 @@ export function Accueil({ onStart, onNew, onDemo }: { onStart: (id: string) => v
                     </span>
                   </span>
                   <span style={{ textAlign: 'right' }}>
-                    <span style={{ display: 'block', fontSize: 13, fontWeight: 700, color: 'var(--ok)' }}>{progress(r.brief).pct} %</span>
+                    <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--ok)' }}>{progress(r.brief).pct} %</span>
                     <span className="xs muted">brief</span>
                   </span>
                 </a>
@@ -167,7 +167,7 @@ function ProchainRdv({ rdv, onStart }: { rdv: Rdv; onStart: (id: string) => void
             <p className="kicker" style={{ color: soon ? 'var(--rec)' : 'var(--accent-ink)' }}>
               {cap(relatif(rdv.debut))} · {jour(rdv.debut)} {heure(rdv.debut)}
             </p>
-            <h2 style={{ margin: '4px 0 2px', fontSize: 21, fontWeight: 700 }}>{p?.nom}</h2>
+            <h2 style={{ margin: '4px 0 2px', fontSize: 21, fontWeight: 600 }}>{p?.nom}</h2>
             <p className="muted">{[rdv.interlocuteurs[0] && `${rdv.interlocuteurs[0].nom}${rdv.interlocuteurs[0].fonction ? `, ${rdv.interlocuteurs[0].fonction}` : ''}`, rdv.titre, rdv.scenarioId ? 'Démonstration' : CONTEXTES[rdv.contexte]].filter(Boolean).join(' · ')}</p>
           </div>
         </a>
@@ -233,7 +233,7 @@ function Bienvenue({ onNew, onDemo }: { onNew: () => void; onDemo: () => void })
         <div className="main">
           <section className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <span className="kicker" style={{ color: 'var(--accent-ink)' }}>Essayer en 2 minutes</span>
-            <h2 style={{ fontSize: 20, fontWeight: 700 }}>Un faux rendez-vous, rejoué en accéléré</h2>
+            <h2 style={{ fontSize: 20, fontWeight: 600 }}>Un faux rendez-vous, rejoué en accéléré</h2>
             <p className="muted">Ternovia, entreprise de travaux publics fictive. Vous verrez la checklist se remplir, puis la maquette générée. Aucune clé ni micro nécessaires.</p>
             <div className="row">
               <button className="btn primary" onClick={onDemo}>

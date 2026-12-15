@@ -43,9 +43,9 @@ export function Avatar({ nom, size = 32 }: { nom: string; size?: number }) {
   )
 }
 
-export function Progress({ pct, tone = 'ok', height = 6 }: { pct: number; tone?: 'ok' | 'indigo'; height?: number }) {
+export function Progress({ pct, tone = 'ok', height = 6 }: { pct: number; tone?: 'ok' | 'ink'; height?: number }) {
   return (
-    <div className={cx('progress', tone === 'indigo' && 'indigo')} style={{ height }} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+    <div className={cx('progress', tone === 'ink' && 'ink')} style={{ height }} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
       <div style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
     </div>
   )
@@ -74,7 +74,7 @@ export function Modal({ title, kicker, onClose, children, foot, width = 560 }: {
         <div className="modal-head">
           <div>
             {kicker && <p className="small muted">{kicker}</p>}
-            <h1 style={{ fontSize: 20, fontWeight: 700, marginTop: kicker ? 2 : 0 }}>{title}</h1>
+            <h1 style={{ fontSize: 20, fontWeight: 600, marginTop: kicker ? 2 : 0 }}>{title}</h1>
           </div>
           <button className="iconbtn" aria-label="Fermer" onClick={onClose}>
             <Icon name="x" />
@@ -94,7 +94,7 @@ export function Sheet({ title, subtitle, onClose, children, foot }: { title: str
       <section className="sheet" role="dialog" aria-label={title}>
         <div className="sheet-head">
           <div>
-            <h1 style={{ fontSize: 20, fontWeight: 700 }}>{title}</h1>
+            <h1 style={{ fontSize: 20, fontWeight: 600 }}>{title}</h1>
             {subtitle && <p className="small muted" style={{ marginTop: 4 }}>{subtitle}</p>}
           </div>
           <button className="iconbtn" aria-label="Fermer" onClick={onClose}>
@@ -118,7 +118,7 @@ export function useEscape(fn: () => void): void {
   }, [fn])
 }
 
-export function Empty({ icon = 'sparkle', title, text, children }: { icon?: string; title: string; text?: ReactNode; children?: ReactNode }) {
+export function Empty({ icon = 'inbox', title, text, children }: { icon?: string; title: string; text?: ReactNode; children?: ReactNode }) {
   return (
     <div className="empty">
       <span style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--soft)', display: 'grid', placeItems: 'center', color: 'var(--ink-3)' }}>

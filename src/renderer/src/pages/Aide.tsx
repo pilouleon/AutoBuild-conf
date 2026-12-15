@@ -56,7 +56,7 @@ export function Aide() {
         <ol className="row wrap" style={{ padding: 20, gap: 10, alignItems: 'stretch' }}>
           {PARCOURS.map((p, i) => (
             <li key={p.label} className="row" style={{ gap: 10, alignItems: 'center' }}>
-              <div style={{ width: 150, padding: '12px 14px', borderRadius: 12, border: `1px solid ${p.live ? '#fecaca' : 'var(--line)'}`, background: p.live ? 'var(--err-soft)' : 'var(--soft)', height: '100%' }}>
+              <div style={{ width: 150, padding: '12px 14px', borderRadius: 12, border: `1px solid ${p.live ? 'var(--err-line)' : 'var(--line)'}`, background: p.live ? 'var(--err-soft)' : 'var(--soft)', height: '100%' }}>
                 <p className="kicker" style={{ fontSize: 10, color: p.live ? 'var(--rec)' : 'var(--accent-ink)' }}>
                   {p.etape}
                 </p>
@@ -80,7 +80,7 @@ export function Aide() {
             </a>
             {c.items.map(([l, to, n]) => (
               <a key={l} href={href(to)} className="row small" style={{ padding: '4px 0', paddingLeft: n === 3 ? 16 : 0, color: n === 3 ? 'var(--ink-3)' : 'var(--ink-2)' }}>
-                <span className="dot" style={{ width: 6, height: 6, background: n === 2 ? 'var(--ink-4)' : '#d1d5db' }} />
+                <span className="dot" style={{ width: 6, height: 6, background: n === 2 ? 'var(--ink-4)' : '#d4d4d4' }} />
                 {l}
               </a>
             ))}
