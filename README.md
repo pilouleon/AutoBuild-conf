@@ -59,7 +59,7 @@ l'authentification par clé API ([conditions](https://code.claude.com/docs/en/le
 
 ### Installeurs Mac et Windows
 
-Les installeurs prêts à tester sont publiés dans les **Releases** du dépôt (pré-versions « version de test ») :
+Les installeurs sont publiés dans les **Releases** du dépôt (version officielle « Latest », ou pré-versions « version de test ») :
 `AutoBuild-Setup-x.y.z.exe` (Windows), `AutoBuild-x.y.z-arm64.dmg` (Mac Apple Silicon), `AutoBuild-x.y.z-x64.dmg`
 (Mac Intel). Guide d'installation et de test : [docs/notes-version.md](docs/notes-version.md).
 
