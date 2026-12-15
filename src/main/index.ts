@@ -421,7 +421,7 @@ function registerIpc(): void {
     return r.canceled ? undefined : r.filePaths[0]
   })
   ipcMain.handle('shell:open', (_e, url: string) => {
-    if (/^https?:\/\//.test(url)) void shell.openExternal(url)
+    if (/^(https?:\/\/|mailto:)/.test(url)) void shell.openExternal(url)
   })
 
   // Audio (envoi sans réponse, flux continu).

@@ -8,7 +8,7 @@ Application **Electron** (TypeScript) en trois couches :
 |---|---|---|
 | Logique pure | `src/shared/` | Grille et schéma du brief, vérification des preuves, catalogue des types de projets, découpage audio (VAD) et encodage WAV, générateur de maquette « de base », données fictives. Sans dépendance à Electron, testée par Vitest. |
 | Processus principal | `src/main/` | Données du poste (`store.ts`), moteur des rendez-vous (`session.ts`), transcription Gemini, moteur de brief Claude/Gemini, extraction de l'identité du prospect, générateur (espace de travail, instantanés, versions, agent IA, compilation, preview), templates, fenêtres, réglages chiffrés. |
-| Interface | `src/renderer/` | Fenêtre principale (accueil, rendez-vous, prospects, templates, réglages), widget du rendez-vous, capture audio (AudioWorklet). |
+| Interface | `src/renderer/` | Fenêtre principale (aujourd'hui, agenda, prospects, bibliothèque, paramètres), widget du rendez-vous, capture audio (AudioWorklet). |
 
 `Session` est indépendante d'Electron : `scripts/demo-headless.ts` fait tourner tout le parcours (création du RDV,
 préparation, direct, fin, enregistrement) en ligne de commande, et sert de test d'intégration en CI.
@@ -125,7 +125,7 @@ commercial. Les **instantanés** (copies de `src/` et `public/`) remplacent git,
 
 ## 6. Fenêtres
 
-- **Principale** : accueil, rendez-vous, prospects, templates, réglages, aide. Elle **se cache au lancement** du
+- **Principale** : aujourd'hui, agenda (fiches avant / après l'appel), prospects, bibliothèque, paramètres. Elle **se cache au lancement** du
   rendez-vous (elle continue de capturer le son : `backgroundThrottling: false`) et revient à la fin, ou à la demande
   (bandeau rouge pendant l'appel).
 - **Widget** : environ 1/5 de la largeur de l'écran, en haut à droite ; sans cadre, déplaçable, redimensionnable

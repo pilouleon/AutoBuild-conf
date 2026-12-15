@@ -77,7 +77,7 @@ export function Lancement({ rdvId, onClose }: { rdvId: string; onClose: () => vo
   return (
     <Modal
       kicker={`${p?.nom ?? ''} · ${jour(rdv.debut).toLowerCase()} ${heure(rdv.debut)}`}
-      title={demo ? 'Lancer la démonstration' : 'Démarrer le rendez-vous'}
+      title={demo ? 'Lancer la démonstration' : 'Contrôle avant appel'}
       onClose={() => void cancel()}
       width={600}
       foot={
@@ -167,7 +167,7 @@ export function Lancement({ rdvId, onClose }: { rdvId: string; onClose: () => vo
             detail={
               <>
                 {audio.micLabel || (audio.status === 'demarrage' ? 'Activation…' : 'Micro par défaut')} ·{' '}
-                <a className="link" href={href({ page: 'reglages', section: 'son' })} onClick={() => void cancel()}>
+                <a className="link" href={href({ page: 'parametres', section: 'son' })} onClick={() => void cancel()}>
                   changer
                 </a>
               </>

@@ -1,16 +1,16 @@
-// Liste de tous les rendez-vous (à venir, passés) et vue calendrier.
+// Agenda : tous les rendez-vous, en liste (filtrée par statut) ou à la semaine.
 import { useMemo, useState } from 'react'
 import { progress } from '@shared/brief/schema'
 import { PROJECT_TYPES } from '@shared/catalog'
 import type { Rdv } from '@shared/types'
 import { past, prospectOf, upcoming, useApp } from '../lib/data'
-import { cap, dateCourte, heure, startOfDay, typeLabel } from '../lib/format'
+import { dateCourte, heure, pluriel, startOfDay, typeLabel } from '../lib/format'
 import { type Route, go, href } from '../lib/router'
 import { Page } from '../shell/Shell'
 import { Icon } from '../ui/icons'
 import { Empty, Logo, Segmented, StatutBadge, cx } from '../ui/kit'
 
-export function RendezVous({ route, onNew }: { route: Extract<Route, { page: 'rdvs' }>; onNew: () => void }) {
+export function RendezVous({ route, onNew }: { route: Extract<Route, { page: 'agenda' }>; onNew: () => void }) {
   const { data } = useApp()
   const filtre = route.filtre ?? 'tous'
   const vue = route.vue ?? 'liste'
@@ -29,15 +29,15 @@ export function RendezVous({ route, onNew }: { route: Extract<Route, { page: 'rd
     <Page>
       <div className="row wrap" style={{ justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
         <div>
-          <h1 className="h1">Rendez-vous</h1>
+          <h1 className="h1">Agenda</h1>
           <p className="muted" style={{ marginTop: 4 }}>
-            Tous vos rendez-vous : à préparer, prêts, en cours et passés, avec leur brief, leur transcription et leur maquette.
+            Vos rendez-vous à préparer, prêts et passés, avec leur brief, leur maquette et leur compte rendu.
           </p>
         </div>
-        <Segmented label="Affichage" value={vue} options={[{ value: 'liste', label: 'Liste' }, { value: 'calendrier', label: 'Calendrier' }]} onChange={(v) => go({ page: 'rdvs', vue: v, filtre })} />
+        <Segmented label="Affichage" value={vue} options={[{ value: 'liste', label: 'Liste' }, { value: 'semaine', label: 'Semaine' }]} onChange={(v) => go({ page: 'agenda', vue: v, filtre })} />
       </div>
       {vue === 'liste' && (
-        <div className="tabs" role="navigation" aria-label="Filtrer par période">
+        <div className="chips" role="navigation" aria-label="Filtrer par statut">
           {(
             [
               ['tous', 'Tous', avenir.length + passes.length],
@@ -45,7 +45,7 @@ export function RendezVous({ route, onNew }: { route: Extract<Route, { page: 'rd
               ['passes', 'Passés', passes.length]
             ] as const
           ).map(([id, l, n]) => (
-            <a key={id} className={cx('tab', filtre === id && 'on')} href={href({ page: 'rdvs', filtre: id })} aria-current={filtre === id ? 'page' : undefined}>
+            <a key={id} className={cx('chip', filtre === id && 'on')} href={href({ page: 'agenda', filtre: id })} aria-current={filtre === id ? 'page' : undefined}>
               {l} <span className="n">{n}</span>
             </a>
           ))}
@@ -76,18 +76,19 @@ export function RendezVous({ route, onNew }: { route: Extract<Route, { page: 'rd
             </button>
           </Empty>
         </div>
-      ) : vue === 'calendrier' ? (
-        <Calendrier rdvs={[...avenir, ...passes]} />
+      ) : vue === 'semaine' ? (
+        <Semaine rdvs={[...avenir, ...passes]} />
       ) : (
         <div className="card">
           <table className="table">
             <thead>
               <tr>
-                <th style={{ width: 120 }}>Date</th>
+                <th style={{ width: 120 }}>Quand</th>
                 <th>Prospect</th>
-                <th>Type de projet</th>
-                <th style={{ width: 150 }}>Brief</th>
-                <th style={{ width: 170 }}>Statut</th>
+                <th>Template</th>
+                <th style={{ width: 140 }}>Brief</th>
+                <th style={{ width: 110 }}>Maquette</th>
+                <th style={{ width: 160 }}>Statut</th>
                 <th style={{ width: 90 }}>
                   <span style={{ position: 'absolute', left: -9999 }}>Ouvrir</span>
                 </th>
@@ -96,7 +97,7 @@ export function RendezVous({ route, onNew }: { route: Extract<Route, { page: 'rd
             <tbody>
               {filtre !== 'passes' && avenir.length > 0 && (
                 <tr>
-                  <td colSpan={6} className="group">
+                  <td colSpan={7} className="group">
                     À venir
                   </td>
                 </tr>
@@ -104,7 +105,7 @@ export function RendezVous({ route, onNew }: { route: Extract<Route, { page: 'rd
               {filtre !== 'passes' && avenir.map((r) => <Ligne key={r.id} rdv={r} />)}
               {filtre !== 'avenir' && passes.length > 0 && (
                 <tr>
-                  <td colSpan={6} className="group">
+                  <td colSpan={7} className="group">
                     Passés
                   </td>
                 </tr>
@@ -112,7 +113,7 @@ export function RendezVous({ route, onNew }: { route: Extract<Route, { page: 'rd
               {filtre !== 'avenir' && passes.map((r) => <Ligne key={r.id} rdv={r} />)}
               {((filtre === 'avenir' && !avenir.length) || (filtre === 'passes' && !passes.length) || (!avenir.length && !passes.length)) && (
                 <tr>
-                  <td colSpan={6} className="muted small" style={{ padding: 24, textAlign: 'center' }}>
+                  <td colSpan={7} className="muted small" style={{ padding: 24, textAlign: 'center' }}>
                     Aucun rendez-vous.
                   </td>
                 </tr>
@@ -147,7 +148,10 @@ function Ligne({ rdv }: { rdv: Rdv }) {
           </span>
         </div>
       </td>
-      <td className="small">{typeLabel(rdv)}</td>
+      <td className="small">
+        <span style={{ display: 'block' }}>{rdv.maquette.templateName ?? '—'}</span>
+        <span className="xs muted">{typeLabel(rdv)}</span>
+      </td>
       <td>
         {termine || pct > 0 ? (
           <span className="row" style={{ gap: 8 }}>
@@ -160,6 +164,7 @@ function Ligne({ rdv }: { rdv: Rdv }) {
           <span className="muted">—</span>
         )}
       </td>
+      <td className="small">{rdv.maquette.versions.length ? pluriel(rdv.maquette.versions.length, 'version') : rdv.maquette.workspace ? 'De départ' : <span className="muted">—</span>}</td>
       <td>
         <StatutBadge rdv={rdv} />
       </td>
@@ -174,62 +179,80 @@ function Ligne({ rdv }: { rdv: Rdv }) {
 
 const JOURS = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.']
 
-function Calendrier({ rdvs }: { rdvs: Rdv[] }) {
+function lundi(t: number): number {
+  const d = new Date(startOfDay(t))
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+  return d.getTime()
+}
+
+/** Vue semaine : 7 colonnes, rendez-vous par heure. */
+function Semaine({ rdvs }: { rdvs: Rdv[] }) {
   const { data } = useApp()
-  const [mois, setMois] = useState(() => {
-    const d = new Date()
-    return new Date(d.getFullYear(), d.getMonth(), 1)
-  })
-  const cells = useMemo(() => {
-    const first = new Date(mois)
-    const start = new Date(first)
-    start.setDate(1 - ((first.getDay() + 6) % 7))
-    return Array.from({ length: 42 }, (_, i) => {
-      const d = new Date(start)
-      d.setDate(start.getDate() + i)
-      return d
-    })
-  }, [mois])
+  const [debut, setDebut] = useState(() => lundi(Date.now()))
+  const jours = useMemo(
+    () =>
+      Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(debut)
+        d.setDate(d.getDate() + i)
+        return d.getTime()
+      }),
+    [debut]
+  )
+  const decale = (n: number) => {
+    const d = new Date(debut)
+    d.setDate(d.getDate() + 7 * n)
+    setDebut(d.getTime())
+  }
   const today = startOfDay(Date.now())
+  const fin = jours[6]
+  const titre = `${new Date(debut).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} – ${new Date(fin).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`
   return (
     <div className="card">
       <div className="card-head">
         <div className="row">
-          <button className="iconbtn" aria-label="Mois précédent" onClick={() => setMois(new Date(mois.getFullYear(), mois.getMonth() - 1, 1))}>
+          <button className="iconbtn" aria-label="Semaine précédente" onClick={() => decale(-1)}>
             <Icon name="back" />
           </button>
-          <button className="iconbtn" aria-label="Mois suivant" onClick={() => setMois(new Date(mois.getFullYear(), mois.getMonth() + 1, 1))}>
+          <button className="iconbtn" aria-label="Semaine suivante" onClick={() => decale(1)}>
             <Icon name="chevron" />
           </button>
-          <h2>{cap(mois.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }))}</h2>
+          <h2>{titre}</h2>
         </div>
-        <button className="btn sm" onClick={() => setMois(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}>
+        <button className="btn sm" onClick={() => setDebut(lundi(Date.now()))}>
           Aujourd’hui
         </button>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' }}>
-        {JOURS.map((j) => (
-          <div key={j} className="xs muted strong" style={{ padding: '8px 10px', borderBottom: '1px solid var(--line-2)' }}>
-            {j}
-          </div>
-        ))}
-        {cells.map((d) => {
-          const inMonth = d.getMonth() === mois.getMonth()
-          const list = rdvs.filter((r) => startOfDay(new Date(r.debut)) === startOfDay(d)).sort((a, b) => a.debut.localeCompare(b.debut))
+        {jours.map((d, i) => {
+          const list = rdvs.filter((r) => startOfDay(new Date(r.debut)) === d).sort((a, b) => a.debut.localeCompare(b.debut))
+          const on = d === today
           return (
-            <div key={d.toISOString()} style={{ minHeight: 104, padding: 6, borderBottom: '1px solid var(--line-3)', borderRight: '1px solid var(--line-3)', background: inMonth ? '#fff' : 'var(--sidebar)' }}>
-              <span className="xs" style={{ display: 'inline-grid', placeItems: 'center', width: 24, height: 24, borderRadius: 99, fontWeight: 600, color: startOfDay(d) === today ? '#fff' : inMonth ? 'var(--ink-2)' : 'var(--ink-4)', background: startOfDay(d) === today ? 'var(--accent)' : 'transparent' }}>
-                {d.getDate()}
-              </span>
-              {list.map((r) => {
-                const p = prospectOf(data, r)
-                const done = r.statut === 'termine'
-                return (
-                  <a key={r.id} href={href({ page: 'rdv', id: r.id })} className="ellipsis" style={{ display: 'block', marginTop: 4, padding: '3px 6px', borderRadius: 6, fontSize: 12, fontWeight: 600, background: done ? 'var(--neutral-soft)' : 'var(--accent-soft)', color: done ? 'var(--ink-2)' : 'var(--accent-ink)' }}>
-                    {heure(r.debut)} {p?.nom}
-                  </a>
-                )
-              })}
+            <div key={d} style={{ minHeight: 360, borderRight: i < 6 ? '1px solid var(--line-3)' : undefined, background: i >= 5 ? 'var(--sidebar)' : undefined }}>
+              <div style={{ padding: '10px 12px', borderBottom: '1px solid var(--line-2)' }}>
+                <span className="xs muted strong">{JOURS[i]}</span>{' '}
+                <span className="xs" style={{ display: 'inline-grid', placeItems: 'center', minWidth: 24, height: 24, borderRadius: 99, fontWeight: 600, color: on ? '#fff' : 'var(--ink-2)', background: on ? 'var(--accent)' : 'transparent' }}>
+                  {new Date(d).getDate()}
+                </span>
+              </div>
+              <div className="stack" style={{ padding: 8, gap: 6 }}>
+                {list.map((r) => {
+                  const p = prospectOf(data, r)
+                  const done = r.statut === 'termine'
+                  return (
+                    <a key={r.id} href={href({ page: 'rdv', id: r.id })} style={{ display: 'block', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--line)', background: done ? 'var(--soft)' : '#fff' }}>
+                      <span className="xs tabular muted" style={{ display: 'block' }}>
+                        {heure(r.debut)} · {r.dureeMin} min
+                      </span>
+                      <span className="small strong ellipsis" style={{ display: 'block', color: done ? 'var(--ink-2)' : 'var(--ink)' }}>
+                        {p?.nom}
+                      </span>
+                      <span style={{ display: 'block', marginTop: 4 }}>
+                        <StatutBadge rdv={r} />
+                      </span>
+                    </a>
+                  )
+                })}
+              </div>
             </div>
           )
         })}

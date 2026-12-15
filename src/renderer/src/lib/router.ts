@@ -1,54 +1,63 @@
 // Navigation par hash : #/<section>/<id>/<onglet>. Chaque écran a une adresse (retour arrière, liens croisés).
+// Organisation 0.4 : Aujourd'hui, Agenda, Prospects, Bibliothèque (templates et pages), Paramètres.
 import { useEffect, useState } from 'react'
 
+export type RdvTab = 'synthese' | 'brief' | 'transcription' | 'maquette' | 'compte-rendu'
+export type BiblioTab = 'templates' | 'pages' | 'agence'
+
 export type Route =
-  | { page: 'accueil' }
-  | { page: 'rdvs'; filtre?: 'tous' | 'avenir' | 'passes'; vue?: 'liste' | 'calendrier' }
-  | { page: 'rdv'; id: string; tab?: 'synthese' | 'brief' | 'transcription' | 'maquette'; focus?: string }
+  | { page: 'aujourdhui' }
+  | { page: 'agenda'; filtre?: 'tous' | 'avenir' | 'passes'; vue?: 'liste' | 'semaine' }
+  | { page: 'rdv'; id: string; tab?: RdvTab; focus?: string }
   | { page: 'prospects'; id?: string }
-  | { page: 'templates' }
+  | { page: 'bibliotheque'; tab?: BiblioTab }
   | { page: 'template'; id: string; pageId?: string }
-  | { page: 'reglages'; section?: string }
-  | { page: 'aide' }
+  | { page: 'parametres'; section?: string }
+
+const AGENDA_VUES = ['avenir', 'passes', 'semaine']
+const BIBLIO_TABS = ['pages', 'agence']
 
 export function parse(hash: string): Route {
   const [section, a, b, c] = hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent)
   switch (section) {
+    case 'agenda':
     case 'rendez-vous':
-      if (a && a !== 'avenir' && a !== 'passes' && a !== 'calendrier') return { page: 'rdv', id: a, tab: (b as never) || undefined, focus: c || undefined }
-      return { page: 'rdvs', filtre: a === 'avenir' || a === 'passes' ? a : 'tous', vue: a === 'calendrier' ? 'calendrier' : 'liste' }
+      if (a && !AGENDA_VUES.includes(a) && a !== 'calendrier') return { page: 'rdv', id: a, tab: (b as never) || undefined, focus: c || undefined }
+      return { page: 'agenda', filtre: a === 'avenir' || a === 'passes' ? a : 'tous', vue: a === 'semaine' || a === 'calendrier' ? 'semaine' : 'liste' }
     case 'prospects':
       return { page: 'prospects', id: a || undefined }
+    case 'bibliotheque':
     case 'templates':
-      return a ? { page: 'template', id: a, pageId: b || undefined } : { page: 'templates' }
+      if (a === 'modeles') return b ? { page: 'template', id: b, pageId: c || undefined } : { page: 'bibliotheque' }
+      if (a && BIBLIO_TABS.includes(a)) return { page: 'bibliotheque', tab: a as BiblioTab }
+      return a ? { page: 'template', id: a, pageId: b || undefined } : { page: 'bibliotheque' }
+    case 'parametres':
     case 'reglages':
-      return { page: 'reglages', section: a || undefined }
+      return { page: 'parametres', section: a || undefined }
     case 'aide':
-      return { page: 'aide' }
+      return { page: 'parametres', section: 'guide' }
     default:
-      return { page: 'accueil' }
+      return { page: 'aujourdhui' }
   }
 }
 
 export function href(r: Route): string {
   const e = encodeURIComponent
   switch (r.page) {
-    case 'accueil':
+    case 'aujourdhui':
       return '#/'
-    case 'rdvs':
-      return r.vue === 'calendrier' ? '#/rendez-vous/calendrier' : r.filtre && r.filtre !== 'tous' ? `#/rendez-vous/${r.filtre}` : '#/rendez-vous'
+    case 'agenda':
+      return r.vue === 'semaine' ? '#/agenda/semaine' : r.filtre && r.filtre !== 'tous' ? `#/agenda/${r.filtre}` : '#/agenda'
     case 'rdv':
-      return `#/rendez-vous/${e(r.id)}${r.tab ? `/${r.tab}` : ''}${r.focus ? `/${e(r.focus)}` : ''}`
+      return `#/agenda/${e(r.id)}${r.tab ? `/${r.tab}` : ''}${r.focus ? `/${e(r.focus)}` : ''}`
     case 'prospects':
       return `#/prospects${r.id ? `/${e(r.id)}` : ''}`
-    case 'templates':
-      return '#/templates'
+    case 'bibliotheque':
+      return r.tab && r.tab !== 'templates' ? `#/bibliotheque/${r.tab}` : '#/bibliotheque'
     case 'template':
-      return `#/templates/${e(r.id)}${r.pageId ? `/${e(r.pageId)}` : ''}`
-    case 'reglages':
-      return `#/reglages${r.section ? `/${r.section}` : ''}`
-    case 'aide':
-      return '#/aide'
+      return `#/bibliotheque/modeles/${e(r.id)}${r.pageId ? `/${e(r.pageId)}` : ''}`
+    case 'parametres':
+      return `#/parametres${r.section ? `/${r.section}` : ''}`
   }
 }
 

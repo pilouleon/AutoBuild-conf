@@ -1,6 +1,6 @@
 // Test de bout en bout de l'application Electron (rendez-vous de démonstration, sans clé API), avec captures d'écran.
-// Parcours : accueil → démonstration → widget pendant l'appel → interface en cours → fin → présentation →
-// rendez-vous passé (synthèse, brief, transcription, maquette) → tous les écrans de navigation.
+// Parcours : premier lancement → démonstration → widget pendant l'appel → interface en cours → fin → présentation →
+// fiche après l'appel (synthèse, brief, transcription, maquette, compte rendu) → tous les écrans de navigation.
 // Usage : npm run build && xvfb-run -a node scripts/e2e-electron.cjs [dossier-captures]
 const { _electron } = require('playwright')
 const path = require('node:path')
@@ -118,15 +118,18 @@ const shot = async (page, name) => {
     await wait(500)
     await shot(win, name)
   }
-  await visit('#/', 'text=Derniers rendez-vous', 'accueil')
-  await visit('#/rendez-vous', 'table.table', 'rendez-vous-liste')
-  await visit('#/rendez-vous/calendrier', 'text=Aujourd’hui', 'rendez-vous-calendrier')
+  await visit('#/agenda/' + (await win.evaluate(() => location.hash.split('/')[2])) + '/compte-rendu', 'text=Ouvrir dans ma messagerie', 'rdv-compte-rendu')
+  await visit('#/', 'text=Derniers rendez-vous', 'aujourdhui')
+  await visit('#/agenda', 'table.table', 'agenda-liste')
+  await visit('#/agenda/semaine', 'button[aria-label="Semaine suivante"]', 'agenda-semaine')
   await visit('#/prospects', 'text=Identité visuelle', 'prospects')
-  await visit('#/templates', 'text=Extranet / portail client', 'templates')
-  await visit('#/templates/erp/devis', 'aside.drawer', 'template-erp-page')
-  await visit('#/reglages/ia', 'text=Claude Code installé', 'reglages-acces-ia')
-  await visit('#/reglages/son', 'text=Tester le son', 'reglages-son')
-  await visit('#/aide', 'text=Le parcours d’un rendez-vous', 'aide')
+  await visit('#/bibliotheque', 'text=Extranet / portail client', 'bibliotheque-templates')
+  await visit('#/bibliotheque/pages', 'text=Proposée dans', 'bibliotheque-pages')
+  await visit('#/bibliotheque/modeles/erp/devis', 'aside.drawer', 'template-erp-page')
+  await visit('#/parametres/ia', 'text=Claude Code installé', 'parametres-acces-ia')
+  await visit('#/parametres/son', 'text=Tester le son', 'parametres-audio')
+  await visit('#/parametres/diagnostic', 'text=Vérifications', 'parametres-diagnostic')
+  await visit('#/parametres/guide', 'text=Le parcours d’un rendez-vous', 'guide')
   await win.click('.topbar button.primary')
   await win.waitForSelector('.sheet')
   await wait(400)

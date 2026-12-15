@@ -1,4 +1,5 @@
-// Réglages : mon compte (profil, micro et son, widget), agence (signature, templates, grille), connexions (IA, agenda).
+// Paramètres, en 4 groupes : Compte (profil, agence) ; Pendant l'appel (IA, audio, widget, brief, maquette) ;
+// Après l'appel (comptes rendus) ; Application (raccourcis, données, diagnostic, mode démo, agenda, guide, à propos).
 import { useEffect, useState } from 'react'
 import { FIELDS, GROUPS } from '@shared/brief/schema'
 import type { Settings } from '@shared/types'
@@ -9,19 +10,14 @@ import { href } from '../lib/router'
 import { Page } from '../shell/Shell'
 import { Icon } from '../ui/icons'
 import { Card, Meter, cx } from '../ui/kit'
+import { PARAM_GROUPS, sectionId } from '../shell/sections'
+import { kbd, mac as isMac } from '../shell/Shell'
+import { Aide } from './Aide'
 
-export const SECTIONS = [
-  { titre: 'Mon compte', items: [['profil', 'Profil'], ['son', 'Micro et son'], ['widget', 'Widget checklist']] },
-  { titre: 'Agence', items: [['agence', 'Agence et signature'], ['templates', 'Templates de l’agence'], ['grille', 'Grille de qualification'], ['donnees', 'Données et dossiers']] },
-  { titre: 'Connexions', items: [['ia', 'Accès IA'], ['agenda', 'Agenda']] }
-] as const
+export { sectionLabel } from '../shell/sections'
 
-export function sectionLabel(id?: string): string {
-  for (const s of SECTIONS) for (const [k, l] of s.items) if (k === id) return l
-  return 'Profil'
-}
-
-export function Reglages({ section = 'profil' }: { section?: string }) {
+export function Reglages({ section: brut, onDemo }: { section?: string; onDemo: (scenarioId?: string) => void }) {
+  const section = sectionId(brut)
   const { settings, saveSettings, toast } = useApp()
   const [s, setS] = useState<Settings>(settings)
   useEffect(() => {
@@ -30,18 +26,18 @@ export function Reglages({ section = 'profil' }: { section?: string }) {
   const dirty = JSON.stringify(s) !== JSON.stringify(settings)
   const save = async () => {
     await saveSettings(s)
-    toast('Réglages enregistrés.')
+    toast('Paramètres enregistrés.')
   }
   return (
     <div style={{ display: 'flex', minHeight: '100%' }}>
-      <nav aria-label="Sections des réglages" style={{ width: 240, flexShrink: 0, background: '#fff', borderRight: '1px solid var(--line)', padding: '22px 10px' }}>
-        {SECTIONS.map((g) => (
-          <div key={g.titre} style={{ marginBottom: 18 }}>
+      <nav aria-label="Sections des paramètres" style={{ width: 240, flexShrink: 0, background: '#fff', borderRight: '1px solid var(--line)', padding: '22px 10px' }}>
+        {PARAM_GROUPS.map((g) => (
+          <div key={g.titre} style={{ marginBottom: 16 }}>
             <p className="section-title" style={{ padding: '0 10px 6px' }}>
               {g.titre}
             </p>
             {g.items.map(([k, l]) => (
-              <a key={k} href={href({ page: 'reglages', section: k })} className={cx('nav-item', section === k && 'on')} aria-current={section === k ? 'page' : undefined}>
+              <a key={k} href={href({ page: 'parametres', section: k })} className={cx('nav-item', section === k && 'on')} aria-current={section === k ? 'page' : undefined}>
                 {l}
               </a>
             ))}
@@ -49,16 +45,27 @@ export function Reglages({ section = 'profil' }: { section?: string }) {
         ))}
       </nav>
       <Page>
-        <div style={{ maxWidth: 760 }} className="stack">
+        <div style={{ maxWidth: section === 'guide' ? 1100 : 760 }} className="stack">
           {section === 'profil' && <Profil s={s} setS={setS} />}
+          {section === 'agence' && <Agence s={s} setS={setS} />}
+          {section === 'ia' && <Ia s={s} setS={setS} />}
           {section === 'son' && <Son s={s} setS={setS} />}
           {section === 'widget' && <Widget s={s} setS={setS} />}
-          {section === 'agence' && <Agence s={s} setS={setS} />}
-          {section === 'templates' && <TemplatesAgence s={s} setS={setS} />}
-          {section === 'grille' && <Grille />}
+          {section === 'brief' && <BriefReglages s={s} setS={setS} />}
+          {section === 'maquette' && <Maquette s={s} setS={setS} />}
+          {section === 'comptes-rendus' && <ComptesRendus />}
+          {section === 'raccourcis' && <Raccourcis />}
           {section === 'donnees' && <Donnees s={s} setS={setS} />}
-          {section === 'ia' && <Ia s={s} setS={setS} />}
+          {section === 'diagnostic' && <Diagnostic s={s} />}
+          {section === 'demo' && <Demo onDemo={onDemo} />}
           {section === 'agenda' && <Agenda />}
+          {section === 'guide' && (
+            <>
+              <Head titre="Guide d’utilisation" texte="Le parcours d’un rendez-vous et le plan de l’application." />
+              <Aide />
+            </>
+          )}
+          {section === 'apropos' && <Apropos />}
           {dirty && (
             <div className="row" style={{ position: 'sticky', bottom: 16, justifyContent: 'flex-end', padding: '12px 16px', background: '#fff', border: '1px solid var(--line)', borderRadius: 12, boxShadow: '0 8px 24px rgba(0,0,0,0.08)' }}>
               <span className="small muted" style={{ flex: 1 }}>
@@ -91,7 +98,7 @@ function Head({ titre, texte }: { titre: string; texte: string }) {
   )
 }
 
-function Profil({ s, setS }: P) {
+export function Profil({ s, setS }: P) {
   return (
     <>
       <Head titre="Profil" texte="Votre nom apparaît dans les rendez-vous et les comptes rendus." />
@@ -111,7 +118,8 @@ function Profil({ s, setS }: P) {
   )
 }
 
-function Son({ s, setS }: P) {
+export function Son({ s, setS }: P) {
+  const model = (k: keyof Settings['models'], v: string) => setS({ ...s, models: { ...s.models, [k]: v } })
   const { live } = useApp()
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([])
   const [audio, setAudio] = useState<LiveAudioState>(liveAudio.state)
@@ -133,7 +141,7 @@ function Son({ s, setS }: P) {
   const dev = devices.filter((d) => d.deviceId !== 'default' && d.deviceId !== 'communications')
   return (
     <>
-      <Head titre="Micro et son" texte="Votre micro capte votre voix ; le son de l’ordinateur capte celle du prospect, sans bot dans la visio." />
+      <Head titre="Audio et transcription" texte="Votre micro, c’est vous ; le son de l’ordinateur, c’est le prospect. Aucun robot ne rejoint la visio." />
       <Card>
         <div className="stack" style={{ padding: 20, gap: 16 }}>
           <div className="grid2">
@@ -197,6 +205,30 @@ function Son({ s, setS }: P) {
               <option value="live">En continu (expérimental)</option>
             </select>
           </label>
+          <details>
+            <summary className="small strong" style={{ cursor: 'pointer' }}>
+              Modèles de transcription
+            </summary>
+            <div className="grid2" style={{ marginTop: 12 }}>
+              <label className="field">
+              Modèle Gemini (tronçons)
+              <input className="input" value={s.models.geminiTranscription} onChange={(e) => model('geminiTranscription', e.target.value)} list="gemini-models" />
+            </label>
+              <label className="field">
+              Modèle Gemini (continu)
+              <input className="input" value={s.models.geminiLive} onChange={(e) => model('geminiLive', e.target.value)} list="gemini-live-models" />
+            </label>
+            </div>
+            <datalist id="gemini-models">
+          <option value="gemini-3.8-flash" />
+          <option value="gemini-3.5-transcribe" />
+          <option value="gemini-3.6-flash" />
+        </datalist>
+        <datalist id="gemini-live-models">
+          <option value="gemini-3.8-live" />
+          <option value="gemini-3.5-transcribe-live" />
+        </datalist>
+          </details>
         </div>
       </Card>
       <Card title="Conseils">
@@ -222,7 +254,7 @@ function Widget({ s, setS }: P) {
   const mac = window.autobuild.platform === 'darwin'
   return (
     <>
-      <Head titre="Widget checklist" texte="Pendant un rendez-vous, l’interface se retire et seule cette petite fenêtre reste, par-dessus votre visio." />
+      <Head titre="Widget" texte="Pendant un rendez-vous, l’interface se retire et seule cette petite fenêtre reste, par-dessus votre visio." />
       <Card>
         <ul className="stack small" style={{ padding: 20, gap: 10, color: 'var(--ink-2)' }}>
           <li>
@@ -253,7 +285,7 @@ function Widget({ s, setS }: P) {
   )
 }
 
-function Agence({ s, setS }: P) {
+export function Agence({ s, setS }: P) {
   return (
     <>
       <Head titre="Agence et signature" texte="Le nom et la mention de l’agence apparaissent discrètement dans chaque maquette." />
@@ -297,9 +329,9 @@ function TemplatesAgence({ s, setS }: P) {
   const agence = templates.filter((t) => t.source === 'agence')
   return (
     <>
-      <Head titre="Templates de l’agence" texte="Vos propres templates s’ajoutent aux templates intégrés (et remplacent un intégré de même identifiant)." />
-      <Card>
+      <Card title="Templates de l’agence">
         <div className="stack" style={{ padding: 20, gap: 12 }}>
+          <p className="small muted">Vos propres templates s’ajoutent aux templates intégrés (et remplacent un intégré de même identifiant). Ils apparaissent dans Bibliothèque › De l’agence.</p>
           <div className="row">
             <button
               className="btn sm"
@@ -338,7 +370,12 @@ function TemplatesAgence({ s, setS }: P) {
 function Grille() {
   return (
     <>
-      <Head titre="Grille de qualification" texte="Les infos à obtenir pendant un premier rendez-vous. Les infos propres au type de projet, et celles que l’IA juge importantes pour ce prospect, s’ajoutent pendant l’appel." />
+      <div style={{ marginTop: 8 }}>
+        <h2 style={{ fontSize: 16, fontWeight: 600 }}>Checklist d’un premier rendez-vous</h2>
+        <p className="small muted" style={{ marginTop: 4 }}>
+          Les infos à obtenir. Celles propres au type de projet (questions du template), et celles que l’IA juge importantes pour ce prospect, s’ajoutent pendant l’appel.
+        </p>
+      </div>
       {GROUPS.map((g) => (
         <Card key={g.id} title={g.label}>
           {FIELDS.filter((f) => f.groupe === g.id).map((f) => (
@@ -360,7 +397,7 @@ function Grille() {
 function Donnees({ s, setS }: P) {
   return (
     <>
-      <Head titre="Données et dossiers" texte="Rendez-vous, briefs et transcriptions sont enregistrés sur ce poste. Les maquettes sont des dossiers de projet, à ouvrir ou partager." />
+      <Head titre="Confidentialité et données" texte="Rendez-vous, briefs et transcriptions sont enregistrés sur ce poste. Les maquettes sont des dossiers de projet, à ouvrir ou partager." />
       <Card>
         <div className="stack" style={{ padding: 20, gap: 12 }}>
           <div className="row">
@@ -382,7 +419,7 @@ function Donnees({ s, setS }: P) {
   )
 }
 
-function Ia({ s, setS }: P) {
+export function Ia({ s, setS }: P) {
   const { keys, reloadKeys } = useApp()
   const [anthropic, setAnthropic] = useState('')
   const [gemini, setGemini] = useState('')
@@ -396,7 +433,7 @@ function Ia({ s, setS }: P) {
   }
   return (
     <>
-      <Head titre="Accès IA" texte="Claude construit le brief et la maquette ; Gemini transcrit la visio." />
+      <Head titre="Accès à l’IA" texte="Gemini transcrit la visio ; Claude (ou Gemini) remplit le brief et Claude modifie la maquette." />
       <Card title="Claude" action={<span className={cx('badge', keys?.claude ? 'ok' : 'todo')}>{keys?.claude ? 'Connecté' : 'Non configuré'}</span>}>
         <div className="stack" style={{ padding: 20, gap: 12 }}>
           <div role="radiogroup" aria-label="Mode d’accès à Claude" className="stack" style={{ gap: 10 }}>
@@ -479,79 +516,6 @@ function Ia({ s, setS }: P) {
           </div>
         </div>
       </Card>
-      <details className="card" style={{ padding: '14px 20px' }}>
-        <summary className="strong" style={{ cursor: 'pointer' }}>
-          Réglages avancés
-        </summary>
-        <div className="stack" style={{ marginTop: 14, gap: 14 }}>
-          <div className="grid2">
-            <label className="field">
-              Brief rempli par
-              <select className="input" value={s.briefProvider} onChange={(e) => setS({ ...s, briefProvider: e.target.value as Settings['briefProvider'] })}>
-                <option value="claude">Claude</option>
-                <option value="gemini">Gemini</option>
-              </select>
-            </label>
-            <label className="field">
-              Mise à jour du brief (secondes)
-              <input className="input" type="number" min={10} max={120} value={s.briefIntervalSec} onChange={(e) => setS({ ...s, briefIntervalSec: Number(e.target.value) || 25 })} />
-            </label>
-            <label className="field">
-              Modèle Claude (brief)
-              <input className="input" value={s.models.claudeBrief} onChange={(e) => model('claudeBrief', e.target.value)} />
-            </label>
-            <label className="field">
-              Modèle Claude (maquette)
-              <input className="input" value={s.models.claudeGenerator} onChange={(e) => model('claudeGenerator', e.target.value)} />
-            </label>
-            <label className="field">
-              Modèle Gemini (tronçons)
-              <input className="input" value={s.models.geminiTranscription} onChange={(e) => model('geminiTranscription', e.target.value)} list="gemini-models" />
-            </label>
-            <label className="field">
-              Modèle Gemini (continu)
-              <input className="input" value={s.models.geminiLive} onChange={(e) => model('geminiLive', e.target.value)} list="gemini-live-models" />
-            </label>
-            <label className="field">
-              Modèle Gemini (brief)
-              <input className="input" value={s.models.geminiBrief} onChange={(e) => model('geminiBrief', e.target.value)} list="gemini-models" />
-            </label>
-            <label className="field">
-              Durée max d’une étape de maquette (min)
-              <input className="input" type="number" min={1} max={15} value={s.generation.maxAgentMinutes} onChange={(e) => setS({ ...s, generation: { ...s.generation, maxAgentMinutes: Number(e.target.value) || 4 } })} />
-            </label>
-            <label className="field">
-              Effort (maquette)
-              <select className="input" value={s.generatorEffort} onChange={(e) => setS({ ...s, generatorEffort: e.target.value as Settings['generatorEffort'] })}>
-                <option value="low">Rapide</option>
-                <option value="medium">Équilibré</option>
-                <option value="high">Soigné (plus lent)</option>
-              </select>
-            </label>
-            <label className="field">
-              Effort (brief)
-              <select className="input" value={s.briefEffort} onChange={(e) => setS({ ...s, briefEffort: e.target.value as Settings['briefEffort'] })}>
-                <option value="low">Rapide</option>
-                <option value="medium">Équilibré</option>
-                <option value="high">Soigné (plus lent)</option>
-              </select>
-            </label>
-          </div>
-          <label className="check">
-            <input type="checkbox" checked={s.generation.agentEnabled} onChange={(e) => setS({ ...s, generation: { ...s.generation, agentEnabled: e.target.checked } })} />
-            <span>L’IA modifie le code de la maquette pendant l’appel (sinon : maquette de base uniquement)</span>
-          </label>
-        </div>
-        <datalist id="gemini-models">
-          <option value="gemini-3.8-flash" />
-          <option value="gemini-3.5-transcribe" />
-          <option value="gemini-3.6-flash" />
-        </datalist>
-        <datalist id="gemini-live-models">
-          <option value="gemini-3.8-live" />
-          <option value="gemini-3.5-transcribe-live" />
-        </datalist>
-      </details>
     </>
   )
 }
@@ -569,6 +533,252 @@ function Agenda() {
               Créez vos rendez-vous dans AutoBuild (bouton « Nouveau rendez-vous ») en collant le lien de la visio : ils sont préparés à l’avance et listés dans l’accueil et le calendrier.
             </p>
           </div>
+        </div>
+      </Card>
+    </>
+  )
+}
+
+function BriefReglages({ s, setS }: P) {
+  const model = (k: keyof Settings['models'], v: string) => setS({ ...s, models: { ...s.models, [k]: v } })
+  return (
+    <>
+      <Head titre="Brief et checklist" texte="Le brief est mis à jour pendant l’appel ; chaque info cite le passage de la transcription d’où elle vient, rien n’est deviné." />
+      <Card title="Mise à jour pendant l’appel">
+        <div className="grid2" style={{ padding: 20 }}>
+          <label className="field">
+              Brief rempli par
+              <select className="input" value={s.briefProvider} onChange={(e) => setS({ ...s, briefProvider: e.target.value as Settings['briefProvider'] })}>
+                <option value="claude">Claude</option>
+                <option value="gemini">Gemini</option>
+              </select>
+            </label>
+          <label className="field">
+              Mise à jour du brief (secondes)
+              <input className="input" type="number" min={10} max={120} value={s.briefIntervalSec} onChange={(e) => setS({ ...s, briefIntervalSec: Number(e.target.value) || 25 })} />
+            </label>
+          <label className="field">
+              Effort (brief)
+              <select className="input" value={s.briefEffort} onChange={(e) => setS({ ...s, briefEffort: e.target.value as Settings['briefEffort'] })}>
+                <option value="low">Rapide</option>
+                <option value="medium">Équilibré</option>
+                <option value="high">Soigné (plus lent)</option>
+              </select>
+            </label>
+          {s.briefProvider === 'gemini' ? (<label className="field">
+              Modèle Gemini (brief)
+              <input className="input" value={s.models.geminiBrief} onChange={(e) => model('geminiBrief', e.target.value)} list="gemini-models" />
+            </label>) : (<label className="field">
+              Modèle Claude (brief)
+              <input className="input" value={s.models.claudeBrief} onChange={(e) => model('claudeBrief', e.target.value)} />
+            </label>)}
+        </div>
+      </Card>
+      <Grille />
+    </>
+  )
+}
+
+function Maquette({ s, setS }: P) {
+  const model = (k: keyof Settings['models'], v: string) => setS({ ...s, models: { ...s.models, [k]: v } })
+  return (
+    <>
+      <Head titre="Maquette" texte="La maquette part d’un template, puis Claude modifie son code pendant l’appel. Sans IA, la maquette de base reste le plan B." />
+      <Card title="Construction pendant l’appel">
+        <div className="stack" style={{ padding: 20, gap: 14 }}>
+          <label className="check">
+            <input type="checkbox" checked={s.generation.agentEnabled} onChange={(e) => setS({ ...s, generation: { ...s.generation, agentEnabled: e.target.checked } })} />
+            <span>L’IA modifie le code de la maquette pendant l’appel (sinon : maquette de base uniquement)</span>
+          </label>
+          <div className="grid2">
+            <label className="field">
+              Modèle Claude (maquette)
+              <input className="input" value={s.models.claudeGenerator} onChange={(e) => model('claudeGenerator', e.target.value)} />
+            </label>
+            <label className="field">
+              Effort (maquette)
+              <select className="input" value={s.generatorEffort} onChange={(e) => setS({ ...s, generatorEffort: e.target.value as Settings['generatorEffort'] })}>
+                <option value="low">Rapide</option>
+                <option value="medium">Équilibré</option>
+                <option value="high">Soigné (plus lent)</option>
+              </select>
+            </label>
+            <label className="field">
+              Durée max d’une étape de maquette (min)
+              <input className="input" type="number" min={1} max={15} value={s.generation.maxAgentMinutes} onChange={(e) => setS({ ...s, generation: { ...s.generation, maxAgentMinutes: Number(e.target.value) || 4 } })} />
+            </label>
+          </div>
+        </div>
+      </Card>
+      <TemplatesAgence s={s} setS={setS} />
+    </>
+  )
+}
+
+function ComptesRendus() {
+  const { settings } = useApp()
+  return (
+    <>
+      <Head titre="Comptes rendus" texte="Après l’appel, le compte rendu est prêt dans l’onglet « Compte rendu » du rendez-vous : à copier dans votre messagerie, ou à exporter en PDF ou Markdown." />
+      <Card title="Contenu">
+        <ul className="stack small" style={{ padding: 20, gap: 8, color: 'var(--ink-2)' }}>
+          <li>Le besoin en bref, les infos obtenues et celles à compléter au prochain rendez-vous.</li>
+          <li>Les prochaines étapes, et la maquette présentée.</li>
+          <li>Chaque info vient de la transcription : rien n’est ajouté.</li>
+        </ul>
+      </Card>
+      <Card title="Signature">
+        <div className="rowlink">
+          <span style={{ flex: 1 }}>
+            <b style={{ display: 'block' }}>{settings.profil.nom || 'Votre nom'}</b>
+            <span className="small muted">{[settings.profil.fonction, settings.agence.nom].filter(Boolean).join(' · ') || 'Fonction et agence non renseignées'}</span>
+          </span>
+          <a className="link" href={href({ page: 'parametres', section: 'profil' })}>
+            Modifier
+          </a>
+        </div>
+      </Card>
+    </>
+  )
+}
+
+function Raccourcis() {
+  const mac = isMac()
+  const lignes: [string, string][] = [
+    [kbd('K'), 'Rechercher, ou lancer une action (démarrer l’écoute, présenter, envoyer un compte rendu…)'],
+    [kbd('N'), 'Nouveau rendez-vous'],
+    [kbd('1'), 'Aujourd’hui'],
+    [kbd('2'), 'Agenda'],
+    [kbd('3'), 'Prospects'],
+    [mac ? '⌘ ,' : 'Ctrl ,', 'Paramètres'],
+    [mac ? '⌥ ⌘ C' : 'Ctrl Alt C', 'Pendant un rendez-vous, depuis n’importe quelle application : passer du widget à l’interface et inversement'],
+    ['Échap', 'Fermer une fenêtre, quitter la présentation plein écran']
+  ]
+  return (
+    <>
+      <Head titre="Raccourcis clavier" texte="Les mêmes partout dans l’application." />
+      <Card>
+        {lignes.map(([k, l]) => (
+          <div key={k} className="rowlink">
+            <span style={{ flex: 1 }}>{l}</span>
+            <span className="kbd">{k}</span>
+          </div>
+        ))}
+      </Card>
+    </>
+  )
+}
+
+export function Diagnostic({ s }: { s: Settings }) {
+  const { keys, reloadKeys, templates } = useApp()
+  const [devices, setDevices] = useState<MediaDeviceInfo[]>()
+  const [test, setTest] = useState<{ anthropic?: string; gemini?: string; claudeCode?: string; ok?: boolean }>()
+  const [busy, setBusy] = useState(false)
+  useEffect(() => void listInputDevices().then(setDevices).catch(() => setDevices([])), [])
+  const micros = devices?.filter((d) => d.deviceId !== 'default' && d.deviceId !== 'communications').length ?? 0
+  const liste = templates.filter((t) => t.id !== 'socle')
+  const prets = liste.filter((t) => t.ready).length
+  const lignes: { label: string; ok: boolean | undefined; detail: string; to?: string }[] = [
+    {
+      label: 'Claude',
+      ok: keys ? keys.claude : undefined,
+      detail: s.claude.mode === 'claude-code' ? (keys?.claudeCodePath ? `Claude Code : ${keys.claudeCodePath}` : 'Claude Code introuvable sur ce poste') : keys?.anthropic ? 'Clé API enregistrée' : 'Clé API absente',
+      to: href({ page: 'parametres', section: 'ia' })
+    },
+    { label: 'Gemini', ok: keys ? keys.gemini : undefined, detail: keys?.gemini ? 'Clé enregistrée' : 'Clé absente : la transcription d’un vrai rendez-vous est impossible', to: href({ page: 'parametres', section: 'ia' }) },
+    { label: 'Chiffrement des clés', ok: keys ? keys.chiffrement : undefined, detail: keys?.chiffrement ? 'Trousseau du système' : 'Indisponible : clés stockées en clair dans le dossier de l’application' },
+    { label: 'Micro', ok: devices ? micros > 0 : undefined, detail: devices ? `${micros} entrée(s) audio détectée(s)` : 'Recherche…', to: href({ page: 'parametres', section: 'son' }) },
+    { label: 'Templates', ok: prets > 0, detail: `${prets} prêt(s) sur ${liste.length}`, to: href({ page: 'bibliotheque' }) }
+  ]
+  return (
+    <>
+      <Head titre="Diagnostic" texte="Ce qui dépend de ce poste. Le son de l’ordinateur se vérifie dans « Audio et transcription », en lançant une vidéo." />
+      <Card
+        title="Vérifications"
+        action={
+          <button
+            className="btn sm"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true)
+              const t = await window.autobuild.testKeys()
+              const cc = s.claude.mode === 'claude-code' ? await window.autobuild.testClaudeCode() : undefined
+              setTest({ ...t, claudeCode: cc?.message, ok: cc?.ok })
+              reloadKeys()
+              setBusy(false)
+            }}
+          >
+            {busy ? 'Test en cours…' : 'Tester les accès IA'}
+          </button>
+        }
+      >
+        {lignes.map((l) => (
+          <div key={l.label} className="rowlink">
+            <span className={cx('dot', l.ok === undefined ? '' : l.ok ? 'ok' : 'warn')} />
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <b style={{ display: 'block' }}>{l.label}</b>
+              <span className="small muted ellipsis" style={{ display: 'block' }}>
+                {l.detail}
+              </span>
+            </span>
+            {l.to && (
+              <a className="link" href={l.to}>
+                Régler
+              </a>
+            )}
+          </div>
+        ))}
+        {test && (
+          <div className="stack small" style={{ padding: '14px 20px', gap: 4, borderTop: '1px solid var(--line-3)' }}>
+            {test.claudeCode && <span style={{ color: test.ok ? 'var(--ok)' : 'var(--err)' }}>Claude Code : {test.claudeCode}</span>}
+            {test.anthropic && <span>Anthropic : {test.anthropic}</span>}
+            {test.gemini && <span>Gemini : {test.gemini}</span>}
+          </div>
+        )}
+      </Card>
+    </>
+  )
+}
+
+function Demo({ onDemo }: { onDemo: (scenarioId?: string) => void }) {
+  const { scenarios, live } = useApp()
+  return (
+    <>
+      <Head titre="Mode démo" texte="Un faux rendez-vous rejoué de ×1 à ×20, sans clé API ni micro : pour découvrir AutoBuild ou le montrer à un collègue." />
+      <Card title="Scénarios">
+        {scenarios.map((sc) => (
+          <div key={sc.id} className="rowlink">
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <b style={{ display: 'block' }}>{sc.titre}</b>
+              <span className="small muted">{sc.description}</span>
+            </span>
+            <button className="btn sm" disabled={isLive(live)} onClick={() => onDemo(sc.id)}>
+              <Icon name="play" size={15} /> Lancer
+            </button>
+          </div>
+        ))}
+      </Card>
+      <p className="hint">La vitesse se choisit au lancement. Avec Claude configuré, la maquette est codée sur mesure pendant la démonstration (vitesse ×1 ou ×5 conseillée).</p>
+    </>
+  )
+}
+
+function Apropos() {
+  return (
+    <>
+      <Head titre="À propos" texte="AutoBuild construit, pendant le rendez-vous en visio, une maquette aux couleurs du prospect." />
+      <Card>
+        <div className="rowlink">
+          <span style={{ flex: 1 }}>Version</span>
+          <b className="tabular">{__APP_VERSION__}</b>
+        </div>
+        <div className="rowlink">
+          <span style={{ flex: 1 }}>Système</span>
+          <b>{isMac() ? 'macOS' : window.autobuild.platform === 'win32' ? 'Windows' : window.autobuild.platform}</b>
+        </div>
+        <div className="rowlink">
+          <span style={{ flex: 1 }}>Données</span>
+          <b>Sur ce poste uniquement</b>
         </div>
       </Card>
     </>

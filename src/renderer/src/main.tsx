@@ -7,7 +7,6 @@ import { AppContext, type Ctx, type Keys, isLive, prospectOf, useAppData, useOnc
 import { dateCourte } from './lib/format'
 import { type Route, go, useRoute } from './lib/router'
 import { Accueil } from './pages/Accueil'
-import { Aide } from './pages/Aide'
 import { EnCours } from './pages/EnCours'
 import { Lancement } from './pages/Lancement'
 import { Preparation } from './pages/Preparation'
@@ -17,7 +16,7 @@ import { RdvPasse } from './pages/RdvPasse'
 import { Reglages, sectionLabel } from './pages/Reglages'
 import { RendezVous } from './pages/RendezVous'
 import { TemplateDetail, Templates } from './pages/Templates'
-import { type Crumb, LiveBanner, Page, Sidebar, Topbar } from './shell/Shell'
+import { type Actions, type Crumb, LiveBanner, Page, Sidebar, Topbar } from './shell/Shell'
 import { Empty } from './ui/kit'
 import './styles.css'
 
@@ -67,23 +66,25 @@ function App() {
     }
     setLancement(rdvId)
   }
-  const demo = async () => {
-    const id = ctx.scenarios[0]?.id
+  const demo = async (scenarioId?: string) => {
+    if (isLive(ctx.live)) return showToast('Un rendez-vous est déjà en cours : terminez-le avant de lancer la démonstration.', true)
+    const id = scenarioId ?? ctx.scenarios[0]?.id
     if (!id) return showToast('Scénario de démonstration introuvable.', true)
     const rdv = await window.autobuild.createDemoRdv(id)
     go({ page: 'rdv', id: rdv.id })
     start(rdv.id)
   }
   const { crumbs, content } = screen(route, ctx, { start, newRdv: (init) => setForm(init ?? {}), demo })
+  const actions: Actions = { start, newRdv: () => setForm({}), demo: () => void demo() }
 
   return (
     <AppContext.Provider value={ctx}>
       <div className="app">
         <LiveBanner />
         <div className="app-body">
-          <Sidebar route={route} onStart={start} />
+          <Sidebar route={route} onStart={start} onDemo={() => void demo()} />
           <div className="content">
-            <Topbar crumbs={crumbs} onNew={() => setForm({})} />
+            <Topbar crumbs={crumbs} actions={actions} />
             <div className="scroll">{content}</div>
           </div>
         </div>
@@ -99,25 +100,25 @@ function App() {
   )
 }
 
-interface Actions {
+interface ScreenActions {
   start: (rdvId: string) => void
   newRdv: (init?: RdvFormInit) => void
-  demo: () => Promise<void>
+  demo: (scenarioId?: string) => Promise<void>
 }
 
 /** Écran et fil d'Ariane de chaque adresse. */
-function screen(route: Route, ctx: Ctx, a: Actions): { crumbs: Crumb[]; content: React.ReactNode } {
+function screen(route: Route, ctx: Ctx, a: ScreenActions): { crumbs: Crumb[]; content: React.ReactNode } {
   const { data, live, templates } = ctx
   switch (route.page) {
-    case 'accueil':
-      return { crumbs: [{ label: 'Accueil' }], content: <Accueil onStart={a.start} onNew={() => a.newRdv()} onDemo={() => void a.demo()} /> }
-    case 'rdvs':
-      return { crumbs: [{ label: 'Rendez-vous' }], content: <RendezVous route={route} onNew={() => a.newRdv()} /> }
+    case 'aujourdhui':
+      return { crumbs: [{ label: 'Aujourd’hui' }], content: <Accueil onStart={a.start} onNew={() => a.newRdv()} onDemo={() => void a.demo()} /> }
+    case 'agenda':
+      return { crumbs: [{ label: 'Agenda' }], content: <RendezVous route={route} onNew={() => a.newRdv()} /> }
     case 'rdv': {
       const rdv = data.rdvs.find((r) => r.id === route.id)
       if (!rdv)
         return {
-          crumbs: [{ label: 'Rendez-vous', to: { page: 'rdvs' } }, { label: 'Introuvable' }],
+          crumbs: [{ label: 'Agenda', to: { page: 'agenda' } }, { label: 'Introuvable' }],
           content: (
             <Page>
               <div className="card">
@@ -128,13 +129,13 @@ function screen(route: Route, ctx: Ctx, a: Actions): { crumbs: Crumb[]; content:
         }
       const p = prospectOf(data, rdv)
       const base: Crumb[] = [
-        { label: 'Rendez-vous', to: { page: 'rdvs' } },
+        { label: 'Agenda', to: { page: 'agenda' } },
         { label: `${p?.nom ?? ''} · ${dateCourte(rdv.debut)}`, to: { page: 'rdv', id: rdv.id } }
       ]
       const reprise = (r: Rdv) => () => a.newRdv({ prospectId: r.prospectId, repriseDe: r.id })
       if (live.rdvId === rdv.id && isLive(live)) return { crumbs: [...base, { label: 'En cours' }], content: <EnCours live={live} /> }
       if (rdv.statut === 'termine') {
-        const tabs = { synthese: 'Synthèse', brief: 'Brief', transcription: 'Transcription', maquette: 'Maquette' }
+        const tabs = { synthese: 'Synthèse', brief: 'Brief', transcription: 'Transcription', maquette: 'Maquette', 'compte-rendu': 'Compte rendu' }
         return { crumbs: route.tab && route.tab !== 'synthese' ? [...base, { label: tabs[route.tab] }] : base, content: <RdvPasse rdv={rdv} route={route} onReprise={reprise(rdv)} /> }
       }
       return { crumbs: base, content: <Preparation key={rdv.id} rdv={rdv} onStart={() => a.start(rdv.id)} onEdit={() => a.newRdv({ edit: rdv })} /> }
@@ -143,20 +144,20 @@ function screen(route: Route, ctx: Ctx, a: Actions): { crumbs: Crumb[]; content:
       const p = data.prospects.find((x) => x.id === route.id)
       return { crumbs: [{ label: 'Prospects', to: { page: 'prospects' } }, ...(p ? [{ label: p.nom }] : [])], content: <Prospects id={route.id} onNew={(prospectId) => a.newRdv({ prospectId })} /> }
     }
-    case 'templates':
-      return { crumbs: [{ label: 'Templates' }], content: <Templates /> }
+    case 'bibliotheque': {
+      const l = { templates: 'Templates', pages: 'Pages', agence: 'De l’agence' }[route.tab ?? 'templates']
+      return { crumbs: [{ label: 'Bibliothèque', to: { page: 'bibliotheque' } }, { label: l }], content: <Templates tab={route.tab} /> }
+    }
     case 'template': {
       const t = templates.find((x) => x.id === route.id)
       const pg = t?.pages.find((x) => x.id === route.pageId)
       return {
-        crumbs: [{ label: 'Templates', to: { page: 'templates' } }, { label: t?.name ?? route.id, to: { page: 'template', id: route.id } }, ...(pg ? [{ label: pg.label }] : [])],
+        crumbs: [{ label: 'Bibliothèque', to: { page: 'bibliotheque' } }, { label: t?.name ?? route.id, to: { page: 'template', id: route.id } }, ...(pg ? [{ label: pg.label }] : [])],
         content: <TemplateDetail id={route.id} pageId={route.pageId} />
       }
     }
-    case 'reglages':
-      return { crumbs: [{ label: 'Réglages', to: { page: 'reglages' } }, { label: sectionLabel(route.section) }], content: <Reglages section={route.section} /> }
-    case 'aide':
-      return { crumbs: [{ label: 'Aide et guide' }], content: <Aide /> }
+    case 'parametres':
+      return { crumbs: [{ label: 'Paramètres', to: { page: 'parametres' } }, { label: sectionLabel(route.section) }], content: <Reglages section={route.section} onDemo={(id) => void a.demo(id)} /> }
   }
 }
 

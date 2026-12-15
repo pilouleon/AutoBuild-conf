@@ -24,7 +24,7 @@
 ### 1. Installation et audio : Mac et Windows (30 min)
 
 - [ ] Installer l'application (artefact GitHub Actions ou `npm run dev`).
-- [ ] **Windows** : Réglages → *Micro et son* → « Voix du prospect » = *Son de l'ordinateur*. Lancer une vidéo
+- [ ] **Windows** : Paramètres → *Audio et transcription* → « Voix du prospect » = *Son de l'ordinateur*. Lancer une vidéo
       YouTube, *Tester le son* : le niveau « Prospect » bouge.
 - [ ] **macOS** : au premier démarrage de l'écoute, autoriser le micro et « Enregistrement de l'écran et de l'audio
       système » (Réglages système → Confidentialité). Relancer l'application si demandé. Vérifier le vumètre « Prospect ».
@@ -35,11 +35,11 @@
       chez l'autre participant.
 - [ ] Mettre la visio **en plein écran** : le widget doit rester visible par-dessus (macOS : aussi sur l'espace plein écran).
 - [ ] Déplacer et redimensionner le widget, le réduire en pastille, raccourci Ctrl/⌘ + Alt + C ; relancer : la position est gardée.
-- [ ] Sur un même appel test, comparer « Par tronçons » et « Live » (Réglages → Transcription).
+- [ ] Sur un même appel test, comparer « Par tronçons » et « Live » (Paramètres → Audio et transcription).
 
 ### 2. Clés API (10 min)
 
-- [ ] Réglages → *Accès IA* → saisir les clés → *Tester la connexion* / *Tester la clé* → « OK » pour Claude et Gemini.
+- [ ] Paramètres → *Accès à l'IA* → saisir les clés → *Tester la connexion* / *Tester la clé* → « OK » pour Claude et Gemini.
 - [ ] Mode démo avec clés : le brief est rempli par l'IA (et non plus rejoué) et l'IA génère la maquette.
 
 ### 3. Trois faux rendez-vous (1 h 30)

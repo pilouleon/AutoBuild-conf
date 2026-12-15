@@ -1,6 +1,6 @@
 // Rendez-vous à venir : préparation automatique, brief de départ, maquette de départ, identité, interlocuteurs.
 import { useState } from 'react'
-import { allFields, progress } from '@shared/brief/schema'
+import { FIELDS, allFields, progress } from '@shared/brief/schema'
 import type { Rdv } from '@shared/types'
 import { prospectOf, useApp } from '../lib/data'
 import { CONTEXTES, dateCourte, heure, jour, relatif } from '../lib/format'
@@ -61,7 +61,7 @@ export function Preparation({ rdv, onStart, onEdit }: { rdv: Rdv; onStart: () =>
           </button>
           <button className="btn rec lg" onClick={onStart} disabled={rdv.statut === 'en_cours'}>
             <span className="recdot" />
-            Démarrer le rendez-vous
+            Démarrer l’écoute
           </button>
         </div>
       </section>
@@ -105,7 +105,7 @@ export function Preparation({ rdv, onStart, onEdit }: { rdv: Rdv; onStart: () =>
               )}
             </Card>
 
-            <Card title="Brief de départ" action={<span className="badge ok">{progress(rdv.brief).pct} %</span>}>
+            <Card title={<>Checklist de l’appel <span className="small muted" style={{ fontWeight: 500 }}>· {FIELDS.length} infos de base{fields.length > FIELDS.length ? ` + ${fields.length - FIELDS.length} du projet` : ''}</span></>} action={<span className="badge ok">{progress(rdv.brief).pct} % déjà connu</span>}>
               <p className="small muted" style={{ padding: '12px 20px 0' }}>
                 {previous ? `Repris du rendez-vous du ${dateCourte(previous.debut)}.` : 'Ce que l’on sait déjà, avant l’appel.'}
               </p>
@@ -176,6 +176,25 @@ export function Preparation({ rdv, onStart, onEdit }: { rdv: Rdv; onStart: () =>
           </div>
 
           <aside className="side">
+            <section className="card" aria-label="Contrôle avant appel">
+              <div className="card-head">
+                <h2>Contrôle avant appel</h2>
+              </div>
+              <ul className="stack small" style={{ padding: '12px 20px', gap: 8, color: 'var(--ink-2)' }}>
+                <li className="row" style={{ gap: 10 }}>
+                  <Icon name="mic" size={16} style={{ color: 'var(--ink-3)', flexShrink: 0 }} /> Votre micro et le son de l’ordinateur, testés au lancement
+                </li>
+                <li className="row" style={{ gap: 10 }}>
+                  <Icon name="window" size={16} style={{ color: 'var(--ink-3)', flexShrink: 0 }} /> Le widget, au-dessus de la visio et invisible en partage d’écran
+                </li>
+                <li className="row" style={{ gap: 10 }}>
+                  <Icon name="shield" size={16} style={{ color: 'var(--ink-3)', flexShrink: 0 }} /> L’accord du prospect pour la transcription
+                </li>
+              </ul>
+              <p className="xs muted" style={{ padding: '0 20px 16px' }}>
+                Tout se vérifie dans la fenêtre qui s’ouvre avec « Démarrer l’écoute ».
+              </p>
+            </section>
             <Card title="Identité visuelle" action={p && <a className="link" href={href({ page: 'prospects', id: p.id })}>Fiche prospect</a>}>
               <div style={{ padding: 20 }} className="stack">
                 {brand && (p?.siteUrl || rdv.scenarioId) ? (
@@ -245,7 +264,7 @@ export function Preparation({ rdv, onStart, onEdit }: { rdv: Rdv; onStart: () =>
                     className="btn sm danger"
                     onClick={async () => {
                       await window.autobuild.deleteRdv(rdv.id)
-                      go({ page: 'rdvs' })
+                      go({ page: 'agenda' })
                     }}
                   >
                     Supprimer

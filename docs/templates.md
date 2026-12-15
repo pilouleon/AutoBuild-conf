@@ -3,7 +3,7 @@
 Un template est un **projet web complet** (aujourd'hui Vite + React + TypeScript + Tailwind) que AutoBuild copie pour
 chaque rendez-vous, habille aux couleurs du prospect, remplit à partir du brief, puis fait modifier par l'IA.
 
-Une agence peut fournir **ses propres templates** (et sa signature) : Réglages → *Templates de l'agence* → choisir un
+Une agence peut fournir **ses propres templates** (et sa signature) : Paramètres → *Maquette* → *Templates de l'agence* → choisir un
 dossier qui contient un sous-dossier par template. Un template de l'agence remplace un template intégré de même `id`.
 
 ## Deux formes de template
@@ -126,7 +126,7 @@ npm run dev     # travailler le rendu
 npm run check   # doit passer
 ```
 
-Puis Réglages → *Templates de l'agence* → `~/AutoBuild-templates`.
+Puis Paramètres → *Maquette* → *Templates de l'agence* → `~/AutoBuild-templates`.
 
 Pour une simple variante (autre jeu de pages, autre mise en page), un manifeste suffit :
 
@@ -137,5 +137,5 @@ Pour une simple variante (autre jeu de pages, autre mise en page), un manifeste 
 
 ## Signature de l'agence
 
-Réglages → *Agence et signature* : nom, mention et logo. Ils apparaissent dans la maquette (pied de la barre
+Paramètres → *Agence et signature* : nom, mention et logo. Ils apparaissent dans la maquette (pied de la barre
 latérale et page de connexion dans le socle) via `agence.json`.

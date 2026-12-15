@@ -2,7 +2,13 @@
 // Les écrans appellent toujours <Icon name="…" /> : seule la correspondance nom → icône vit ici.
 import type { LucideIcon } from 'lucide-react'
 import {
+  Activity,
   AlertTriangle,
+  BookOpen,
+  Info,
+  Keyboard,
+  Send,
+  Sun,
   AppWindow,
   ArrowLeft,
   ArrowRight,
@@ -97,7 +103,13 @@ const L: Record<string, LucideIcon> = {
   key: KeyRound,
   plug: Plug,
   clock: Clock,
-  drag: GripVertical
+  drag: GripVertical,
+  book: BookOpen,
+  keyboard: Keyboard,
+  activity: Activity,
+  info: Info,
+  send: Send,
+  sun: Sun
 }
 
 export function Icon({ name, size = 18, stroke = 1.75, className, style }: { name: string; size?: number; stroke?: number; className?: string; style?: React.CSSProperties }) {

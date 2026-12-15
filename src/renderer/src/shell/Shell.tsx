@@ -1,90 +1,120 @@
-// Coquille de l'application : navigation latérale, en-tête (fil d'Ariane, recherche ⌘K, nouveau RDV), bandeau du RDV en cours.
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+// Coquille de l'application : menu latéral (Aujourd'hui, Agenda, Prospects, Bibliothèque, prochains appels, Paramètres),
+// en-tête (fil d'Ariane, palette ⌘K, nouveau RDV), raccourcis clavier, bandeau du RDV en cours.
+import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { progress } from '@shared/brief/schema'
-import { isLive, nextRdv, prospectOf, upcoming, useApp } from '../lib/data'
-import { duree, heure, initiales, jour, relatif, typeLabel } from '../lib/format'
+import { isLive, nextRdv, past, prospectOf, upcoming, useApp } from '../lib/data'
+import { dateCourte, duree, heure, initiales, jour, relatif, typeLabel } from '../lib/format'
 import { type Route, go, href } from '../lib/router'
 import { Icon } from '../ui/icons'
 import { Logo, cx, useEscape } from '../ui/kit'
+import { PARAM_GROUPS } from './sections'
 
 export interface Crumb {
   label: string
   to?: Route
 }
 
-const NAV: { id: Route['page']; label: string; icon: string; to: Route }[] = [
-  { id: 'accueil', label: 'Accueil', icon: 'home', to: { page: 'accueil' } },
-  { id: 'rdvs', label: 'Rendez-vous', icon: 'calendar', to: { page: 'rdvs' } },
-  { id: 'prospects', label: 'Prospects', icon: 'building', to: { page: 'prospects' } },
-  { id: 'templates', label: 'Templates', icon: 'layers', to: { page: 'templates' } }
+const NAV: { id: Route['page']; label: string; icon: string; to: Route; kbd: string }[] = [
+  { id: 'aujourdhui', label: 'Aujourd’hui', icon: 'home', to: { page: 'aujourdhui' }, kbd: '1' },
+  { id: 'agenda', label: 'Agenda', icon: 'calendar', to: { page: 'agenda' }, kbd: '2' },
+  { id: 'prospects', label: 'Prospects', icon: 'building', to: { page: 'prospects' }, kbd: '3' }
 ]
 
+export const NAV_ROUTES = NAV.map((n) => n.to)
+
 function section(r: Route): Route['page'] {
-  if (r.page === 'rdv') return 'rdvs'
-  if (r.page === 'template') return 'templates'
+  if (r.page === 'rdv') return 'agenda'
+  if (r.page === 'template') return 'bibliotheque'
   return r.page
 }
 
-export function Sidebar({ route, onStart }: { route: Route; onStart: (rdvId: string) => void }) {
+export const mac = (): boolean => window.autobuild.platform === 'darwin'
+/** Libellé d'un raccourci : « ⌘ K » sur Mac, « Ctrl K » ailleurs. */
+export function kbd(keys: string): string {
+  return mac() ? `⌘ ${keys}` : `Ctrl ${keys}`
+}
+
+export function Sidebar({ route, onStart, onDemo }: { route: Route; onStart: (rdvId: string) => void; onDemo: () => void }) {
   const { data, live, settings, keys } = useApp()
   const active = section(route)
   const next = nextRdv(data)
-  const nextProspect = next && prospectOf(data, next)
-  const nb = upcoming(data).length
+  const avenir = upcoming(data)
+  const prochains = avenir.filter((r) => Date.parse(r.debut) + r.dureeMin * 60_000 > Date.now()).slice(0, 3)
   const iaOk = !!keys?.claude && !!keys?.gemini
   const agence = settings.agence.nom || 'Mon agence'
   return (
     <nav className="sidebar" aria-label="Navigation principale">
       <div className="sb-top">
-        <a className="brandmark" href={href({ page: 'accueil' })}>
+        <a className="brandmark" href={href({ page: 'aujourdhui' })}>
           <span className="mark">A</span>
           <b>AutoBuild</b>
         </a>
-        <a className="agency" href={href({ page: 'reglages', section: 'agence' })}>
+        <a className="agency" href={href({ page: 'parametres', section: 'agence' })}>
           <span className="logo">{initiales(agence)}</span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span className="ellipsis" style={{ display: 'block', fontSize: 13, fontWeight: 600 }}>
               {agence}
             </span>
-            <span style={{ display: 'block', fontSize: 11, color: 'var(--ink-3)' }}>Agence · données sur ce poste</span>
+            <span style={{ display: 'block', fontSize: 11, color: 'var(--ink-3)' }}>Données sur ce poste</span>
           </span>
         </a>
       </div>
       <div className="nav">
         {NAV.map((n) => (
-          <a key={n.id} href={href(n.to)} className={cx('nav-item', active === n.id && 'on')} aria-current={active === n.id ? 'page' : undefined}>
+          <a key={n.id} href={href(n.to)} className={cx('nav-item', active === n.id && 'on')} aria-current={active === n.id ? 'page' : undefined} title={kbd(n.kbd)}>
             <Icon name={n.icon} />
             {n.label}
-            {n.id === 'rdvs' && nb > 0 && <span className="count">{nb}</span>}
+            {n.id === 'agenda' && avenir.length > 0 && <span className="count">{avenir.length}</span>}
           </a>
         ))}
+        <p className="section-title sb-label">Bibliothèque</p>
+        <a href={href({ page: 'bibliotheque' })} className={cx('nav-item', active === 'bibliotheque' && 'on')} aria-current={active === 'bibliotheque' ? 'page' : undefined}>
+          <Icon name="layers" />
+          Templates et pages
+        </a>
+        {prochains.length > 0 && (
+          <>
+            <p className="section-title sb-label">Prochains appels</p>
+            {prochains.map((r) => {
+              const p = prospectOf(data, r)
+              const on = route.page === 'rdv' && route.id === r.id
+              return (
+                <a key={r.id} href={href({ page: 'rdv', id: r.id })} className={cx('nav-item sb-call', on && 'on')}>
+                  <span className={cx('dot', r.statut === 'pret' ? 'ok' : r.statut === 'erreur' ? 'err' : 'warn')} />
+                  <span className="ellipsis" style={{ flex: 1 }}>
+                    {p?.nom ?? r.titre}
+                  </span>
+                  <span className="tabular xs muted">{jour(r.debut) === 'Aujourd’hui' ? heure(r.debut) : dateCourte(r.debut)}</span>
+                </a>
+              )
+            })}
+          </>
+        )}
       </div>
-      {next && nextProspect && !isLive(live) && (
+      {next && !isLive(live) && jour(next.debut) === 'Aujourd’hui' && !(route.page === 'rdv' && route.id === next.id) && (
         <div className="next-card">
-          <span className="kicker">
-            Prochain RDV · {jour(next.debut) === 'Aujourd’hui' ? heure(next.debut) : `${jour(next.debut)} ${heure(next.debut)}`}
-          </span>
+          <span className="kicker">Prochain appel · {heure(next.debut)}</span>
           <a className="name" href={href({ page: 'rdv', id: next.id })}>
-            {nextProspect.nom}
+            {prospectOf(data, next)?.nom}
           </a>
-          <span className="meta">{next.statut === 'pret' ? 'Prêt · maquette de départ générée' : next.statut === 'preparation' ? 'Préparation en cours…' : next.statut === 'erreur' ? 'Préparation à reprendre' : 'À préparer'}</span>
           <button className="btn rec sm" style={{ marginTop: 4 }} onClick={() => onStart(next.id)}>
             <span className="recdot" />
-            Démarrer
+            Démarrer l’écoute
           </button>
         </div>
       )}
       <div className="spacer" />
       <div className="sb-bottom">
-        <a href={href({ page: 'reglages' })} className={cx('nav-item', active === 'reglages' && 'on')}>
+        <button className="nav-item" onClick={onDemo} disabled={isLive(live)}>
+          <Icon name="play" />
+          Mode démo
+        </button>
+        <a href={href({ page: 'parametres' })} className={cx('nav-item', active === 'parametres' && 'on')} aria-current={active === 'parametres' ? 'page' : undefined}>
           <Icon name="settings" />
-          Réglages
+          Paramètres
+          <span className="kbd-hint">{mac() ? '⌘ ,' : 'Ctrl ,'}</span>
         </a>
-        <a href={href({ page: 'aide' })} className={cx('nav-item', active === 'aide' && 'on')}>
-          <Icon name="help" />
-          Aide et guide
-        </a>
-        <a className="me" href={href({ page: 'reglages', section: iaOk ? 'profil' : 'ia' })}>
+        <a className="me" href={href({ page: 'parametres', section: iaOk ? 'profil' : 'ia' })}>
           <span className="avatar">{initiales(settings.profil.nom || 'Moi')}</span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span className="ellipsis" style={{ display: 'block', fontSize: 13, fontWeight: 600 }}>
@@ -101,19 +131,35 @@ export function Sidebar({ route, onStart }: { route: Route; onStart: (rdvId: str
   )
 }
 
-export function Topbar({ crumbs, onNew }: { crumbs: Crumb[]; onNew: () => void }) {
+export interface Actions {
+  start: (rdvId: string) => void
+  newRdv: () => void
+  demo: () => void
+}
+
+export function Topbar({ crumbs, actions }: { crumbs: Crumb[]; actions: Actions }) {
   const [palette, setPalette] = useState(false)
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey) return
+      const k = e.key.toLowerCase()
+      if (k === 'k') {
         e.preventDefault()
-        setPalette(true)
+        setPalette((v) => !v)
+      } else if (k === 'n' && !document.querySelector('.overlay')) {
+        e.preventDefault()
+        actions.newRdv()
+      } else if (k === ',') {
+        e.preventDefault()
+        go({ page: 'parametres' })
+      } else if (k >= '1' && k <= String(NAV.length)) {
+        e.preventDefault()
+        go(NAV[Number(k) - 1].to)
       }
     }
     window.addEventListener('keydown', on)
     return () => window.removeEventListener('keydown', on)
-  }, [])
-  const mac = window.autobuild.platform === 'darwin'
+  }, [actions])
   return (
     <header className="topbar">
       <nav className="crumbs" aria-label="Fil d'Ariane">
@@ -134,14 +180,14 @@ export function Topbar({ crumbs, onNew }: { crumbs: Crumb[]; onNew: () => void }
       </nav>
       <button className="search" onClick={() => setPalette(true)}>
         <Icon name="search" size={16} />
-        <span style={{ flex: 1 }}>Prospect, rendez-vous, template…</span>
-        <span className="kbd">{mac ? '⌘ K' : 'Ctrl K'}</span>
+        <span style={{ flex: 1 }}>Rechercher ou lancer une action</span>
+        <span className="kbd">{kbd('K')}</span>
       </button>
-      <button className="btn primary" onClick={onNew}>
+      <button className="btn primary" onClick={actions.newRdv} title={kbd('N')}>
         <Icon name="plus" size={16} stroke={2.2} />
         Nouveau rendez-vous
       </button>
-      {palette && <Palette onClose={() => setPalette(false)} />}
+      {palette && <Palette onClose={() => setPalette(false)} actions={actions} />}
     </header>
   )
 }
@@ -149,17 +195,20 @@ export function Topbar({ crumbs, onNew }: { crumbs: Crumb[]; onNew: () => void }
 interface Hit {
   label: string
   detail: string
-  to: Route
+  to?: Route
+  run?: () => void
   icon: string
+  groupe: string
+  kbd?: string
 }
 
 function norm(s: string): string {
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 }
 
-/** Recherche globale : prospects, rendez-vous, templates, réglages. */
-function Palette({ onClose }: { onClose: () => void }) {
-  const { data, templates } = useApp()
+/** Palette ⌘K : actions, puis recherche dans les prospects, rendez-vous, templates et paramètres. */
+function Palette({ onClose, actions }: { onClose: () => void; actions: Actions }) {
+  const { data, templates, live } = useApp()
   const [q, setQ] = useState('')
   const [sel, setSel] = useState(0)
   const input = useRef<HTMLInputElement>(null)
@@ -169,27 +218,28 @@ function Palette({ onClose }: { onClose: () => void }) {
   }, [])
   const all = useMemo<Hit[]>(() => {
     const out: Hit[] = []
-    for (const p of data.prospects) out.push({ label: p.nom, detail: `Prospect${p.secteur ? ` · ${p.secteur}` : ''}`, to: { page: 'prospects', id: p.id }, icon: 'building' })
+    const next = nextRdv(data)
+    const dernier = past(data).find((r) => r.maquette?.workspace)
+    if (next && !isLive(live)) out.push({ label: `Démarrer l’écoute · ${prospectOf(data, next)?.nom ?? next.titre}`, detail: `${jour(next.debut)} ${heure(next.debut)}`, run: () => actions.start(next.id), icon: 'mic', groupe: 'Actions' })
+    out.push({ label: 'Nouveau rendez-vous', detail: 'Planifier et préparer un appel', run: actions.newRdv, icon: 'plus', groupe: 'Actions', kbd: kbd('N') })
+    if (dernier) out.push({ label: 'Présenter la dernière maquette', detail: prospectOf(data, dernier)?.nom ?? '', run: () => void window.autobuild.presentMaquette(dernier.id), icon: 'present', groupe: 'Actions' })
+    if (dernier) out.push({ label: 'Envoyer un compte rendu', detail: prospectOf(data, dernier)?.nom ?? '', to: { page: 'rdv', id: dernier.id, tab: 'compte-rendu' }, icon: 'send', groupe: 'Actions' })
+    if (!isLive(live)) out.push({ label: 'Lancer le mode démo', detail: 'Un faux rendez-vous rejoué en accéléré', run: actions.demo, icon: 'play', groupe: 'Actions' })
+    for (const p of data.prospects) out.push({ label: p.nom, detail: `Prospect${p.secteur ? ` · ${p.secteur}` : ''}`, to: { page: 'prospects', id: p.id }, icon: 'building', groupe: 'Prospects' })
     for (const r of [...data.rdvs].sort((a, b) => b.debut.localeCompare(a.debut))) {
       const p = prospectOf(data, r)
-      out.push({ label: `${p?.nom ?? ''} · ${r.titre}`, detail: `${jour(r.debut)} ${heure(r.debut)} · ${typeLabel(r)}`, to: { page: 'rdv', id: r.id }, icon: 'calendar' })
+      out.push({ label: `${p?.nom ?? ''} · ${r.titre}`, detail: `${jour(r.debut)} ${heure(r.debut)} · ${typeLabel(r)}`, to: { page: 'rdv', id: r.id }, icon: 'calendar', groupe: 'Rendez-vous' })
     }
-    for (const t of templates) out.push({ label: t.name, detail: 'Template', to: { page: 'template', id: t.id }, icon: 'layers' })
-    for (const [s, l] of [
-      ['ia', 'Accès IA (Claude, Gemini)'],
-      ['son', 'Micro et son'],
-      ['agence', 'Agence et signature'],
-      ['profil', 'Profil'],
-      ['widget', 'Widget checklist']
-    ])
-      out.push({ label: l, detail: 'Réglages', to: { page: 'reglages', section: s }, icon: 'settings' })
+    for (const t of templates) out.push({ label: t.name, detail: 'Template', to: { page: 'template', id: t.id }, icon: 'layers', groupe: 'Bibliothèque' })
+    for (const g of PARAM_GROUPS) for (const [s, l] of g.items) out.push({ label: l, detail: `Paramètres · ${g.titre}`, to: { page: 'parametres', section: s }, icon: 'settings', groupe: 'Paramètres' })
     return out
-  }, [data, templates])
-  const hits = q.trim() ? all.filter((h) => norm(`${h.label} ${h.detail}`).includes(norm(q.trim()))).slice(0, 12) : all.slice(0, 8)
+  }, [data, templates, live, actions])
+  const hits = q.trim() ? all.filter((h) => norm(`${h.label} ${h.detail}`).includes(norm(q.trim()))).slice(0, 14) : all.filter((h) => h.groupe === 'Actions' || h.groupe === 'Rendez-vous').slice(0, 9)
   const open = (h?: Hit) => {
     if (!h) return
-    go(h.to)
     onClose()
+    if (h.run) h.run()
+    else if (h.to) go(h.to)
   }
   return (
     <div className="overlay center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -197,7 +247,7 @@ function Palette({ onClose }: { onClose: () => void }) {
         <input
           ref={input}
           value={q}
-          placeholder="Rechercher un prospect, un rendez-vous, un template…"
+          placeholder="Une action, un prospect, un rendez-vous, un paramètre…"
           onChange={(e) => {
             setQ(e.target.value)
             setSel(0)
@@ -211,7 +261,9 @@ function Palette({ onClose }: { onClose: () => void }) {
         <div className="res">
           {hits.length === 0 && <p className="small muted" style={{ padding: 14 }}>Aucun résultat.</p>}
           {hits.map((h, i) => (
-            <button key={i} className={cx('item', i === sel && 'on')} onMouseEnter={() => setSel(i)} onClick={() => open(h)}>
+            <Fragment key={i}>
+            {(i === 0 || hits[i - 1].groupe !== h.groupe) && <p className="section-title" style={{ padding: '10px 12px 4px' }}>{h.groupe}</p>}
+            <button className={cx('item', i === sel && 'on')} onMouseEnter={() => setSel(i)} onClick={() => open(h)}>
               <Icon name={h.icon} size={16} style={{ color: 'var(--ink-3)' }} />
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span className="ellipsis" style={{ display: 'block', fontWeight: 600 }}>
@@ -219,7 +271,9 @@ function Palette({ onClose }: { onClose: () => void }) {
                 </span>
                 <span className="xs muted">{h.detail}</span>
               </span>
+              {h.kbd && <span className="kbd">{h.kbd}</span>}
             </button>
+            </Fragment>
           ))}
         </div>
       </div>

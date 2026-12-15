@@ -1,10 +1,11 @@
-// Templates : bibliothèque (intégrés + agence) et détail d'un template (pages base / options, infos à obtenir).
+// Bibliothèque : templates intégrés, pages prêtes à l'emploi, templates de l'agence ; détail d'un template
+// (pages de base / options, infos ajoutées au brief, utilisation).
 import { useState } from 'react'
 import { PROJECT_TYPES, type ProjectType, getProjectType } from '@shared/catalog'
 import type { TemplateInfo, TemplatePage } from '@shared/types'
 import { useApp } from '../lib/data'
 import { pluriel } from '../lib/format'
-import { go, href } from '../lib/router'
+import { type BiblioTab, go, href } from '../lib/router'
 import { Page } from '../shell/Shell'
 import { Icon } from '../ui/icons'
 import { Card, Empty, cx } from '../ui/kit'
@@ -21,34 +22,151 @@ function familles(t: TemplateInfo): Set<string> {
   return new Set(t.projectTypes.map((id) => getProjectType(id)?.famille).filter(Boolean) as string[])
 }
 
-export function Templates() {
+interface PageBiblio {
+  page: TemplatePage
+  templates: TemplateInfo[]
+}
+
+/** Pages de la bibliothèque (pages sur mesure prêtes à l'emploi), avec les templates qui les proposent. */
+function pagesBiblio(templates: TemplateInfo[]): PageBiblio[] {
+  const out = new Map<string, PageBiblio>()
+  for (const t of templates)
+    for (const pg of t.pages) {
+      if (pg.kind !== 'page') continue
+      const k = pg.cible ?? pg.id
+      const e = out.get(k) ?? { page: pg, templates: [] }
+      if (!e.templates.includes(t)) e.templates.push(t)
+      out.set(k, e)
+    }
+  return [...out.values()].sort((a, b) => a.page.label.localeCompare(b.page.label, 'fr'))
+}
+
+export function Templates({ tab = 'templates' }: { tab?: BiblioTab }) {
+  const { templates } = useApp()
+  const integres = templates.filter((t) => t.id !== 'socle' && t.source !== 'agence')
+  const agence = templates.filter((t) => t.source === 'agence')
+  const pages = pagesBiblio(templates)
+  const onglets: [BiblioTab, string, number][] = [
+    ['templates', 'Templates', integres.length],
+    ['pages', 'Pages', pages.length],
+    ['agence', 'De l’agence', agence.length]
+  ]
+  return (
+    <>
+      <section style={{ background: '#fff', borderBottom: '1px solid var(--line)', padding: '22px 32px 0' }}>
+        <div className="row wrap" style={{ justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
+          <div style={{ maxWidth: 760 }}>
+            <h1 className="h1">Templates et pages</h1>
+            <p className="muted" style={{ marginTop: 4 }}>
+              La maquette du prospect part d’un template : une application complète, construite avec des composants éprouvés (shadcn/ui, Radix, Lucide, Recharts). Pendant l’appel, les pages dont le prospect parle s’activent et
+              l’IA les adapte.
+            </p>
+          </div>
+        </div>
+        <nav className="tabs" aria-label="Bibliothèque" style={{ marginTop: 18, borderBottom: 0 }}>
+          {onglets.map(([id, l, n]) => (
+            <a key={id} className={cx('tab', tab === id && 'on')} href={href({ page: 'bibliotheque', tab: id })} aria-current={tab === id ? 'page' : undefined}>
+              {l} <span className="n">{n}</span>
+            </a>
+          ))}
+        </nav>
+      </section>
+      {tab === 'templates' && <ListeTemplates liste={integres} />}
+      {tab === 'pages' && <ListePages pages={pages} />}
+      {tab === 'agence' && <ListeAgence liste={agence} />}
+    </>
+  )
+}
+
+function ListePages({ pages }: { pages: PageBiblio[] }) {
+  return (
+    <Page>
+      <p className="muted" style={{ maxWidth: 760 }}>
+        Écrans prêts à l’emploi (planning, devis, stocks, reporting…), branchés sur les données de la maquette. Un template les active quand le prospect en parle ; l’IA peut aussi les ajouter à n’importe quelle maquette.
+      </p>
+      <div className="card">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Page</th>
+              <th>Activée quand le prospect parle de</th>
+              <th style={{ width: 260 }}>Proposée dans</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pages.map(({ page: pg, templates: ts }) => (
+              <tr key={pg.cible ?? pg.id} className="clickable" onClick={() => go({ page: 'template', id: ts[0].id, pageId: pg.id })}>
+                <td>
+                  <div className="row" style={{ gap: 12 }}>
+                    <Icon name={pg.icone ?? 'file'} size={16} style={{ color: 'var(--ink-3)' }} />
+                    <span style={{ minWidth: 0 }}>
+                      <b style={{ display: 'block' }}>{pg.label}</b>
+                      <span className="small muted">{pg.description}</span>
+                    </span>
+                  </div>
+                </td>
+                <td className="small muted">{pg.declencheurs.slice(0, 4).join(', ') || '—'}</td>
+                <td className="small">
+                  {ts.map((t, i) => (
+                    <span key={t.id}>
+                      {i > 0 && ', '}
+                      <a href={href({ page: 'template', id: t.id, pageId: pg.id })} onClick={(e) => e.stopPropagation()}>
+                        {t.name}
+                      </a>
+                    </span>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Page>
+  )
+}
+
+function ListeAgence({ liste }: { liste: TemplateInfo[] }) {
+  const { settings } = useApp()
+  return (
+    <Page>
+      <div className="row wrap" style={{ justifyContent: 'space-between', gap: 12 }}>
+        <p className="muted" style={{ maxWidth: 680 }}>
+          Vos propres templates, dans un dossier de votre choix : ils s’ajoutent aux templates intégrés. {settings.templatesDir ? `Dossier : ${settings.templatesDir}` : 'Aucun dossier choisi pour le moment.'}
+        </p>
+        <a className="btn" href={href({ page: 'parametres', section: 'maquette' })}>
+          <Icon name="folder" size={16} /> {settings.templatesDir ? 'Changer de dossier' : 'Choisir le dossier'}
+        </a>
+      </div>
+      {liste.length === 0 ? (
+        <div className="card">
+          <Empty icon="layers" title="Aucun template de l’agence" text="Chaque sous-dossier contient un template.json : un projet complet, ou un manifeste qui étend le socle (« extends »)." />
+        </div>
+      ) : (
+        <ListeTemplates liste={liste} sansFiltre />
+      )}
+    </Page>
+  )
+}
+
+function ListeTemplates({ liste, sansFiltre }: { liste: TemplateInfo[]; sansFiltre?: boolean }) {
   const { templates, data } = useApp()
   const [famille, setFamille] = useState<(typeof FAMILLES)[number]['id']>('tous')
-  const visibles = templates.filter((t) => t.id !== 'socle' && (famille === 'tous' || familles(t).has(famille)))
+  const visibles = liste.filter((t) => famille === 'tous' || familles(t).has(famille))
   const couverts = new Set(templates.filter((t) => t.id !== 'socle').flatMap((t) => t.projectTypes))
   const restants = PROJECT_TYPES.filter((p) => !couverts.has(p.id))
   const usage = (id: string) => data.rdvs.filter((r) => r.maquette.templateId === id).length
-  return (
-    <Page>
-      <div className="row wrap" style={{ justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
-        <div style={{ maxWidth: 760 }}>
-          <h1 className="h1">Templates</h1>
-          <p className="muted" style={{ marginTop: 4 }}>
-            Des applications complètes avec leur bibliothèque de pages. Pendant l’appel, le template s’ajuste au projet, active les pages dont le prospect parle et l’IA les adapte.
-          </p>
+  const grille = (
+    <>
+      {!sansFiltre && (
+        <div className="chips">
+          {FAMILLES.map((f) => (
+            <button key={f.id} className={cx('chip', famille === f.id && 'on')} aria-pressed={famille === f.id} onClick={() => setFamille(f.id)}>
+              {f.label}
+              {f.id === 'tous' ? ` · ${liste.length}` : ''}
+            </button>
+          ))}
         </div>
-        <a className="btn" href={href({ page: 'reglages', section: 'templates' })}>
-          <Icon name="folder" size={16} /> Templates de l’agence
-        </a>
-      </div>
-      <div className="chips">
-        {FAMILLES.map((f) => (
-          <button key={f.id} className={cx('chip', famille === f.id && 'on')} aria-pressed={famille === f.id} onClick={() => setFamille(f.id)}>
-            {f.label}
-            {f.id === 'tous' ? ` · ${templates.filter((t) => t.id !== 'socle').length}` : ''}
-          </button>
-        ))}
-      </div>
+      )}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 18 }}>
         {visibles.map((t) => (
           <a key={t.id} href={href({ page: 'template', id: t.id })} className="card" style={{ display: 'flex', flexDirection: 'column' }}>
@@ -72,7 +190,7 @@ export function Templates() {
         ))}
       </div>
       {visibles.length === 0 && <div className="card"><Empty icon="layers" title="Aucun template dans cette famille" /></div>}
-      {restants.length > 0 && famille === 'tous' && (
+      {!sansFiltre && restants.length > 0 && famille === 'tous' && (
         <Card title="Autres types de projets">
           <p className="small muted" style={{ padding: '12px 20px 0' }}>
             Pas encore de template dédié : la maquette part du template générique, et l’IA l’adapte pendant l’appel.
@@ -86,8 +204,9 @@ export function Templates() {
           </div>
         </Card>
       )}
-    </Page>
+    </>
   )
+  return sansFiltre ? grille : <Page>{grille}</Page>
 }
 
 export function TemplateDetail({ id, pageId }: { id: string; pageId?: string }) {

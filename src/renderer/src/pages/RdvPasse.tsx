@@ -1,16 +1,16 @@
-// Rendez-vous passé : synthèse, brief détaillé, transcription, maquette (pages et versions).
+// Fiche après l'appel : synthèse, brief détaillé, transcription, maquette (pages et versions), compte rendu.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatTime } from '@shared/brief/prompt'
 import { type FieldDef, GROUPS, allFields, isExtra, progress } from '@shared/brief/schema'
 import type { MaquettePage, Rdv } from '@shared/types'
 import { prospectOf, useApp } from '../lib/data'
 import { dateCourte, dateLongue, dureeMin, heure, pluriel, typeLabel } from '../lib/format'
-import { type Route, go, href } from '../lib/router'
+import { type RdvTab, type Route, go, href } from '../lib/router'
 import { Page } from '../shell/Shell'
 import { Icon } from '../ui/icons'
 import { Card, Empty, Logo, cx } from '../ui/kit'
 
-type Tab = 'synthese' | 'brief' | 'transcription' | 'maquette'
+type Tab = RdvTab
 
 export function RdvPasse({ rdv, route, onReprise }: { rdv: Rdv; route: Extract<Route, { page: 'rdv' }>; onReprise: () => void }) {
   const { data, toast } = useApp()
@@ -26,7 +26,8 @@ export function RdvPasse({ rdv, route, onReprise }: { rdv: Rdv; route: Extract<R
     { id: 'synthese', label: 'Synthèse' },
     { id: 'brief', label: 'Brief', n: `${pct} %` },
     { id: 'transcription', label: 'Transcription', n: duree ? `${duree} min` : pluriel(rdv.transcript.length, 'échange') },
-    { id: 'maquette', label: 'Maquette', n: pages.length ? pluriel(pages.length, 'page') : undefined }
+    { id: 'maquette', label: 'Maquette', n: rdv.maquette.versions.length ? pluriel(rdv.maquette.versions.length, 'version') : undefined },
+    { id: 'compte-rendu', label: 'Compte rendu' }
   ]
 
   return (
@@ -51,15 +52,15 @@ export function RdvPasse({ rdv, route, onReprise }: { rdv: Rdv; route: Extract<R
             </div>
           </div>
           <div className="row">
-            <a className="btn" href={href({ page: 'rdv', id: rdv.id, tab: 'synthese' })} onClick={() => setTimeout(() => document.getElementById('compte-rendu')?.scrollIntoView({ behavior: 'smooth' }), 50)}>
-              <Icon name="file" size={16} /> Compte rendu
-            </a>
+            <button className="btn" onClick={present} disabled={!rdv.maquette.workspace}>
+              <Icon name="present" size={16} /> Présenter
+            </button>
             <button className="btn" onClick={onReprise}>
               <Icon name="calendar" size={16} /> Planifier la suite
             </button>
-            <button className="btn primary" onClick={present} disabled={!rdv.maquette.workspace}>
-              <Icon name="present" size={16} /> Présenter la maquette
-            </button>
+            <a className="btn primary" href={href({ page: 'rdv', id: rdv.id, tab: 'compte-rendu' })}>
+              <Icon name="send" size={16} /> Envoyer le compte rendu
+            </a>
           </div>
         </div>
         <nav className="tabs" aria-label="Sections du rendez-vous" style={{ marginTop: 18, borderBottom: 0 }}>
@@ -75,6 +76,7 @@ export function RdvPasse({ rdv, route, onReprise }: { rdv: Rdv; route: Extract<R
       {tab === 'brief' && <BriefTab rdv={rdv} focus={route.focus} />}
       {tab === 'transcription' && <TranscriptionTab rdv={rdv} focus={route.focus} />}
       {tab === 'maquette' && <MaquetteTab rdv={rdv} pages={pages} present={present} onReprise={onReprise} />}
+      {tab === 'compte-rendu' && <CompteRendu rdv={rdv} />}
     </>
   )
 }
@@ -87,7 +89,6 @@ function valeur(rdv: Rdv, id: string): string | undefined {
 
 // ── Synthèse ───────────────────────────────────────────────────
 function Synthese({ rdv, pages, onReprise, present }: { rdv: Rdv; pages: MaquettePage[]; onReprise: () => void; present: () => void }) {
-  const { toast } = useApp()
   const fields = allFields(rdv.brief)
   const pr = progress(rdv.brief)
   const ajoutees = rdv.brief.champsAjoutes.length
@@ -95,19 +96,6 @@ function Synthese({ rdv, pages, onReprise, present }: { rdv: Rdv; pages: Maquett
   const cles = ['budget', 'delai', 'decideurs', 'concurrence', 'criteres'].map((id) => ({ f: fields.find((x) => x.id === id)!, v: valeur(rdv, id) }))
   const suite = valeur(rdv, 'prochaine_etape')
   const duree = dureeMin(rdv)
-  const exporter = async (kind: 'pdf' | 'md' | 'email') => {
-    try {
-      if (kind === 'email') {
-        await navigator.clipboard.writeText(await window.autobuild.emailText(rdv.id))
-        toast('Texte de l’e-mail copié : collez-le dans votre messagerie.')
-      } else {
-        const file = kind === 'pdf' ? await window.autobuild.exportPdf(rdv.id) : await window.autobuild.exportMarkdown(rdv.id)
-        toast(`Enregistré : ${file.split(/[\\/]/).pop()}`)
-      }
-    } catch (err) {
-      toast((err as Error).message, true)
-    }
-  }
   return (
     <Page>
       <div className="split">
@@ -147,7 +135,7 @@ function Synthese({ rdv, pages, onReprise, present }: { rdv: Rdv; pages: Maquett
           <Card title={<>À creuser au prochain rendez-vous <span className="small muted" style={{ fontWeight: 500 }}>· {pluriel(manquants.length, 'info manquante', 'infos manquantes')}</span></>}>
             <div style={{ padding: '14px 20px 18px' }} className="stack">
               {manquants.length === 0 ? (
-                <p className="small muted">Tout est obtenu. 🎉</p>
+                <p className="small muted">Toutes les infos de la checklist ont été obtenues.</p>
               ) : (
                 <div className="chips">
                   {manquants.slice(0, 14).map((f) => (
@@ -183,21 +171,10 @@ function Synthese({ rdv, pages, onReprise, present }: { rdv: Rdv; pages: Maquett
               </button>
             </div>
           </Card>
-          <Card title="Compte rendu" className="" bodyClass="">
-            <div id="compte-rendu" style={{ padding: 20 }} className="stack">
-              <p className="small muted">Résumé, besoin, qualification et infos à obtenir, prêts à envoyer au prospect ou à coller dans le CRM.</p>
-              <div className="row wrap">
-                <button className="btn sm" onClick={() => void exporter('pdf')}>
-                  <Icon name="download" size={14} /> PDF
-                </button>
-                <button className="btn sm" onClick={() => void exporter('email')}>
-                  <Icon name="mail" size={14} /> Copier pour un e-mail
-                </button>
-                <button className="btn sm" onClick={() => void exporter('md')}>
-                  <Icon name="file" size={14} /> Markdown
-                </button>
-              </div>
-            </div>
+          <Card title="Compte rendu" action={<a className="link" href={href({ page: 'rdv', id: rdv.id, tab: 'compte-rendu' })}>Ouvrir</a>}>
+            <p className="small muted" style={{ padding: 20 }}>
+              Résumé, besoin, qualification et prochaine étape, prêts à envoyer au prospect ou à coller dans le CRM.
+            </p>
           </Card>
         </aside>
       </div>
@@ -624,6 +601,84 @@ function MaquetteTab({ rdv, pages, present, onReprise }: { rdv: Rdv; pages: Maqu
               {pluriel(rdv.maquette.steps.filter((s) => s.status === 'echec').length, 'étape annulée')} (la maquette ne compilait plus : retour automatique à la version précédente).
             </p>
           )}
+        </aside>
+      </div>
+    </Page>
+  )
+}
+
+// ── Compte rendu ───────────────────────────────────────────────
+function CompteRendu({ rdv }: { rdv: Rdv }) {
+  const { toast, settings } = useApp()
+  const [texte, setTexte] = useState<string>()
+  useEffect(() => void window.autobuild.emailText(rdv.id).then(setTexte), [rdv.id, rdv.brief])
+  const destinataires = rdv.interlocuteurs.filter((c) => c.email)
+  const [objet, ...corps] = (texte ?? '').split('\n')
+  const sujet = objet.replace(/^Objet : /, '')
+  const message = corps.join('\n').trim()
+  const exporter = async (kind: 'pdf' | 'md' | 'copie' | 'messagerie') => {
+    try {
+      if (kind === 'copie') {
+        await navigator.clipboard.writeText(message)
+        toast('Texte copié : collez-le dans votre messagerie.')
+      } else if (kind === 'messagerie') {
+        const to = destinataires.map((c) => c.email).join(',')
+        await window.autobuild.openExternal(`mailto:${encodeURIComponent(to).replace(/%2C/g, ',')}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(message)}`)
+      } else {
+        const file = kind === 'pdf' ? await window.autobuild.exportPdf(rdv.id) : await window.autobuild.exportMarkdown(rdv.id)
+        toast(`Enregistré : ${file.split(/[\\/]/).pop()}`)
+      }
+    } catch (err) {
+      toast((err as Error).message, true)
+    }
+  }
+  return (
+    <Page>
+      <div className="split">
+        <div className="main">
+          <Card title="Aperçu" action={<span className="xs muted">Généré à partir du brief : chaque info vient de la transcription</span>}>
+            <div style={{ padding: '16px 24px 24px' }} className="stack">
+              <p className="small">
+                <span className="muted">Objet</span> <b>{sujet || '…'}</b>
+              </p>
+              <pre style={{ margin: 0, whiteSpace: 'pre-wrap', font: 'inherit', fontSize: 14, lineHeight: 1.6, color: 'var(--ink-2)', padding: '16px 18px', border: '1px solid var(--line-2)', borderRadius: 8, background: 'var(--soft)' }}>{message || 'Préparation…'}</pre>
+            </div>
+          </Card>
+        </div>
+        <aside className="side">
+          <Card title="Destinataires">
+            {rdv.interlocuteurs.length === 0 && <p className="small muted" style={{ padding: '14px 20px' }}>Aucun interlocuteur renseigné.</p>}
+            {rdv.interlocuteurs.map((c) => (
+              <div key={c.nom} className="rowlink">
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <b style={{ display: 'block' }}>{c.nom}</b>
+                  <span className="small muted ellipsis" style={{ display: 'block' }}>
+                    {c.email ?? 'Pas d’e-mail renseigné'}
+                    {c.fonction ? ` · ${c.fonction}` : ''}
+                  </span>
+                </span>
+              </div>
+            ))}
+          </Card>
+          <Card title="Envoyer">
+            <div className="stack" style={{ padding: 20, gap: 10 }}>
+              <button className="btn primary" disabled={!texte} onClick={() => void exporter('messagerie')}>
+                <Icon name="mail" size={16} /> Ouvrir dans ma messagerie
+              </button>
+              <button className="btn" disabled={!texte} onClick={() => void exporter('copie')}>
+                <Icon name="copy" size={16} /> Copier le texte
+              </button>
+              <div className="row">
+                <button className="btn sm" style={{ flex: 1 }} onClick={() => void exporter('pdf')}>
+                  <Icon name="download" size={14} /> PDF
+                </button>
+                <button className="btn sm" style={{ flex: 1 }} onClick={() => void exporter('md')}>
+                  <Icon name="file" size={14} /> Markdown
+                </button>
+              </div>
+              <p className="hint">Signé {settings.profil.nom || 'de votre nom'} (Paramètres › Profil). Joignez des écrans de la maquette depuis l’onglet Maquette.</p>
+            </div>
+          </Card>
         </aside>
       </div>
     </Page>

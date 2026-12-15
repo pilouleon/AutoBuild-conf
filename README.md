@@ -19,9 +19,13 @@ Application desktop (macOS et Windows) pour les agences de développement et ESN
 |---|---|---|
 | ![Préparation](docs/captures/1-preparation.png) | ![Widget](docs/captures/2-widget.png) | ![Maquette](docs/captures/4-maquette.png) |
 
-| Interface pendant l'appel | Rendez-vous passé | Brief et preuves |
+| Interface pendant l'appel | Fiche après l'appel | Brief et preuves |
 |---|---|---|
 | ![En cours](docs/captures/3-interface-en-cours.png) | ![Synthèse](docs/captures/5-synthese.png) | ![Brief](docs/captures/6-brief.png) |
+
+| Premier lancement | Aujourd'hui | Compte rendu |
+|---|---|---|
+| ![Premier lancement](docs/captures/8-premier-lancement.png) | ![Aujourd'hui](docs/captures/0-accueil.png) | ![Compte rendu](docs/captures/7-compte-rendu.png) |
 
 ---
 
@@ -38,7 +42,7 @@ npm run dev        # lance l'application
 publics) est créé, préparé, puis rejoué en accéléré ; le widget, le brief et la maquette se construisent comme en vrai
 (maquette « de base », sans IA de génération).
 
-**Pour un vrai rendez-vous**, ouvrez **Réglages › Accès IA** :
+**Pour un vrai rendez-vous**, ouvrez **Paramètres › Accès à l'IA** (ou suivez la mise en route en 4 étapes du premier lancement) :
 
 | Accès | Sert à | Sans lui |
 |---|---|---|
@@ -68,15 +72,30 @@ En local : `npm run dist:mac` (sur un Mac) ou `npm run dist:win` (sur un PC Wind
 
 1. **Nouveau rendez-vous** (en haut à droite) : entreprise, site web, créneau, lien de la visio, interlocuteurs,
    contexte, notes. La **préparation** démarre aussitôt : identité visuelle, template, maquette de départ, plan B.
-2. **Démarrer le rendez-vous** (accueil, carte « Prochain RDV » ou page du rendez-vous) : la fenêtre de lancement
-   vérifie en direct votre micro et le son de la visio ; cochez l'accord du prospect, *Lancer l'enregistrement*.
+2. **Démarrer l'écoute** (écran *Aujourd'hui*, carte « Prochain appel » du menu, fiche du rendez-vous ou palette ⌘K) :
+   le *contrôle avant appel* vérifie en direct votre micro et le son de la visio ; cochez l'accord du prospect,
+   *Lancer l'enregistrement*.
 3. **Pendant l'appel**, seul le widget reste à l'écran : regardez le bas de la liste (ce qui manque). Boutons :
    réduire en pastille, revenir à l'interface (bandeau rouge, brief/maquette/transcription en direct), fermer
    (l'enregistrement continue), pause. Raccourci **Ctrl/⌘ + Alt + C**.
 4. **Terminer** → la maquette est finalisée puis s'ouvre en plein écran : partagez cette fenêtre.
-5. **Après** : page du rendez-vous → *Synthèse* (besoin, qualification, à creuser, compte rendu PDF / e-mail /
-   Markdown), *Brief* (chaque info avec son passage de transcription), *Transcription*, *Maquette* (pages, versions,
-   restauration) ; *Planifier la suite* reprend la maquette et le brief.
+5. **Après** : fiche du rendez-vous → *Synthèse* (besoin, qualification, à creuser), *Brief* (chaque info avec son
+   passage de transcription), *Transcription*, *Maquette* (pages, versions, restauration), *Compte rendu* (aperçu,
+   destinataires, ouvrir dans la messagerie, copier, PDF, Markdown) ; *Planifier la suite* reprend la maquette et le brief.
+
+### Organisation des écrans (0.4)
+
+| Menu | Contenu |
+|---|---|
+| **Aujourd'hui** (⌘1) | prochain appel et sa préparation, journée, à finir (comptes rendus, suites) ; mise en route en 4 étapes au premier lancement |
+| **Agenda** (⌘2) | liste filtrée par statut, ou semaine ; fiche avant l'appel, fiche après l'appel |
+| **Prospects** (⌘3) | entreprises, interlocuteurs, identité visuelle, maquettes |
+| **Bibliothèque › Templates et pages** | templates intégrés, 12 pages prêtes à l'emploi, templates de l'agence |
+| **Prochains appels** | les 3 prochains rendez-vous, dans le menu |
+| **Mode démo** | faux rendez-vous rejoué de ×1 à ×20 |
+| **Paramètres** (⌘,) | Compte · Pendant l'appel (IA, audio, widget, brief, maquette) · Après l'appel (comptes rendus) · Application (raccourcis, données, diagnostic, mode démo, guide, à propos) |
+
+Partout : **⌘K** (Ctrl K) recherche et lance une action, **⌘N** nouveau rendez-vous.
 
 Utilisez un **casque** : sinon le micro capte aussi la voix du prospect. Les maquettes sont des projets Vite + React
 modifiables, dans `Documents/AutoBuild/maquettes/`.
@@ -121,7 +140,7 @@ Détails et choix techniques : [docs/architecture.md](docs/architecture.md).
 src/shared/      logique pure (testée) : brief, grille, preuves, catalogue, découpage audio, générateur de base
 src/main/        processus principal Electron : données du poste, moteur des rendez-vous, transcription Gemini,
                  brief Claude/Gemini, extraction de marque, générateur (espace de travail, versions, agent, preview)
-src/renderer/    interface : écrans (accueil, rendez-vous, prospects, templates, réglages), widget, capture audio
+src/renderer/    interface : écrans (aujourd'hui, agenda, prospects, bibliothèque, paramètres), widget, capture audio
 templates/socle/ projet Vite + React + Tailwind piloté par app.json : kit d'interface, bibliothèque de 12 pages,
                  CLAUDE.md pour l'agent
 templates/erp, app-metier, extranet, intranet/   templates intégrés (manifestes qui étendent le socle)
