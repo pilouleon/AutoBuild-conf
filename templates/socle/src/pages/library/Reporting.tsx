@@ -68,19 +68,19 @@ function Analyse({ entity }: { entity: Entity }) {
     <>
       <div className="grid gap-4 sm:grid-cols-3">
         <Card className="p-5">
-          <p className="text-sm text-slate-500">{entity.labelPluriel}</p>
-          <p className="mt-2 text-2xl font-semibold text-slate-900">{rows.length}</p>
+          <p className="text-sm text-neutral-500">{entity.labelPluriel}</p>
+          <p className="mt-2 text-2xl font-semibold text-neutral-900">{rows.length}</p>
         </Card>
         {montant && (
           <Card className="p-5">
-            <p className="text-sm text-slate-500">{montant.label} (total)</p>
-            <p className="mt-2 text-2xl font-semibold text-slate-900">{formatValue(Math.round(total), 'euro')}</p>
+            <p className="text-sm text-neutral-500">{montant.label} (total)</p>
+            <p className="mt-2 text-2xl font-semibold text-neutral-900">{formatValue(Math.round(total), 'euro')}</p>
           </Card>
         )}
         {montant && rows.length > 0 && (
           <Card className="p-5">
-            <p className="text-sm text-slate-500">{montant.label} (moyenne)</p>
-            <p className="mt-2 text-2xl font-semibold text-slate-900">{formatValue(Math.round(total / rows.length), 'euro')}</p>
+            <p className="text-sm text-neutral-500">{montant.label} (moyenne)</p>
+            <p className="mt-2 text-2xl font-semibold text-neutral-900">{formatValue(Math.round(total / rows.length), 'euro')}</p>
           </Card>
         )}
       </div>
@@ -112,12 +112,12 @@ function Analyse({ entity }: { entity: Entity }) {
         {top.length > 0 && (
           <Card>
             <CardHeader title={`Top 5 — ${montant!.label.toLowerCase()}`} />
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-neutral-100">
               {top.map((r, i) => (
                 <li key={String(r.id)} className="flex items-center gap-3 px-5 py-3 text-sm">
-                  <span className="w-5 text-xs font-semibold text-slate-400">{i + 1}</span>
-                  <span className="flex-1 truncate font-medium text-slate-800">{titleOf(entity, r)}</span>
-                  <span className="font-semibold tabular-nums text-slate-900">{formatValue(valeurDe(r), 'euro')}</span>
+                  <span className="w-5 text-xs font-semibold text-neutral-400">{i + 1}</span>
+                  <span className="flex-1 truncate font-medium text-neutral-800">{titleOf(entity, r)}</span>
+                  <span className="font-semibold tabular-nums text-neutral-900">{formatValue(valeurDe(r), 'euro')}</span>
                 </li>
               ))}
             </ul>

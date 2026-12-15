@@ -43,16 +43,16 @@ export function Stocks({ source }: LibraryPageProps) {
       <PageHeader title="Stocks" subtitle={`${lignes.length} références réparties sur ${depots.length} dépôts`} actions={<Button icon="download" variant="outline">Exporter l’inventaire</Button>} />
       <div className="grid gap-4 sm:grid-cols-3">
         <Card className="p-5">
-          <p className="text-sm text-slate-500">Valeur du stock</p>
-          <p className="mt-2 text-2xl font-semibold text-slate-900">{formatValue(valeur, 'euro')}</p>
+          <p className="text-sm text-neutral-500">Valeur du stock</p>
+          <p className="mt-2 text-2xl font-semibold text-neutral-900">{formatValue(valeur, 'euro')}</p>
         </Card>
         <Card className="p-5">
-          <p className="text-sm text-slate-500">Références sous le seuil</p>
+          <p className="text-sm text-neutral-500">Références sous le seuil</p>
           <p className="mt-2 text-2xl font-semibold text-rose-600">{alertes.length}</p>
         </Card>
         <Card className="p-5">
-          <p className="text-sm text-slate-500">Dépôts</p>
-          <p className="mt-2 text-2xl font-semibold text-slate-900">{depots.length}</p>
+          <p className="text-sm text-neutral-500">Dépôts</p>
+          <p className="mt-2 text-2xl font-semibold text-neutral-900">{depots.length}</p>
         </Card>
       </div>
       <Card className="mt-6">
@@ -71,7 +71,7 @@ export function Stocks({ source }: LibraryPageProps) {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-100 text-left text-xs text-slate-500">
+              <tr className="border-b border-neutral-100 text-left text-xs text-neutral-500">
                 <th className="px-5 py-2.5 font-medium">Référence</th>
                 <th className="px-3 py-2.5 font-medium">{entity && byName(entity, /article|produit|pièce|piece|matériel|materiel|référence|stock/) ? entity.label : 'Article'}</th>
                 {depots.map((d) => (
@@ -89,15 +89,15 @@ export function Stocks({ source }: LibraryPageProps) {
                 const t = total(l)
                 const etat = t === 0 ? 'Rupture' : t < l.seuil * 1.5 || l.depots[0] < l.seuil ? 'Sous le seuil' : 'Disponible'
                 return (
-                  <tr key={l.ref} className="border-b border-slate-50 hover:bg-slate-50/60">
-                    <td className="px-5 py-3 font-mono text-xs text-slate-500">{l.ref}</td>
-                    <td className="px-3 py-3 font-medium text-slate-900">{l.article}</td>
+                  <tr key={l.ref} className="border-b border-neutral-50 hover:bg-neutral-50/60">
+                    <td className="px-5 py-3 font-mono text-xs text-neutral-500">{l.ref}</td>
+                    <td className="px-3 py-3 font-medium text-neutral-900">{l.article}</td>
                     {l.depots.map((q, i) => (
-                      <td key={i} className={cn('px-3 py-3 text-right tabular-nums', q < l.seuil ? 'text-rose-600' : 'text-slate-700')}>
+                      <td key={i} className={cn('px-3 py-3 text-right tabular-nums', q < l.seuil ? 'text-rose-600' : 'text-neutral-700')}>
                         {q}
                       </td>
                     ))}
-                    <td className="px-3 py-3 text-right font-semibold tabular-nums text-slate-900">{t}</td>
+                    <td className="px-3 py-3 text-right font-semibold tabular-nums text-neutral-900">{t}</td>
                     <td className="px-3 py-3">
                       <Badge color={etat === 'Disponible' ? 'vert' : etat === 'Rupture' ? 'rouge' : 'orange'}>{etat}</Badge>
                     </td>

@@ -66,16 +66,16 @@ export function Tickets(_: LibraryPageProps) {
       <PageHeader title="Mes demandes" subtitle={`${tickets.filter((x) => x.statut !== 'Résolu').length} demandes ouvertes`} actions={<Button icon="plus" onClick={() => setNouveau(true)}>Nouvelle demande</Button>} />
       <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
         <Card className="overflow-hidden">
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-neutral-100">
             {tickets.map((x) => (
               <li key={x.id}>
-                <button onClick={() => setSel(x.id)} className={cn('w-full px-4 py-3 text-left transition', x.id === t.id ? 'bg-primary/5' : 'hover:bg-slate-50')}>
+                <button onClick={() => setSel(x.id)} className={cn('w-full px-4 py-3 text-left transition', x.id === t.id ? 'bg-primary/5' : 'hover:bg-neutral-50')}>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] text-slate-400">{x.id}</span>
+                    <span className="font-mono text-[11px] text-neutral-400">{x.id}</span>
                     <Badge color={statusColor(x.statut)}>{x.statut}</Badge>
                   </div>
-                  <p className={cn('mt-1 truncate text-sm', x.id === t.id ? 'font-semibold text-primary' : 'font-medium text-slate-800')}>{x.sujet}</p>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className={cn('mt-1 truncate text-sm', x.id === t.id ? 'font-semibold text-primary' : 'font-medium text-neutral-800')}>{x.sujet}</p>
+                  <p className="mt-0.5 text-xs text-neutral-500">
                     {x.categorie} · {formatDate(x.date)}
                   </p>
                 </button>
@@ -84,10 +84,10 @@ export function Tickets(_: LibraryPageProps) {
           </ul>
         </Card>
         <Card className="flex min-h-[460px] flex-col">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4">
             <div>
-              <p className="text-sm font-semibold text-slate-900">{t.sujet}</p>
-              <p className="text-xs text-slate-500">
+              <p className="text-sm font-semibold text-neutral-900">{t.sujet}</p>
+              <p className="text-xs text-neutral-500">
                 {t.id} · {t.categorie}
               </p>
             </div>
@@ -97,16 +97,16 @@ export function Tickets(_: LibraryPageProps) {
             {t.messages.map((m, i) => (
               <div key={i} className={cn('flex gap-3', !m.equipe && 'flex-row-reverse')}>
                 <Avatar name={m.auteur} />
-                <div className={cn('max-w-[75%] rounded-2xl px-4 py-2.5 text-sm', m.equipe ? 'bg-slate-100 text-slate-800' : 'bg-primary text-primary-fg')}>
+                <div className={cn('max-w-[75%] rounded-2xl px-4 py-2.5 text-sm', m.equipe ? 'bg-neutral-100 text-neutral-800' : 'bg-primary text-primary-fg')}>
                   <p>{m.texte}</p>
-                  <p className={cn('mt-1 text-[11px]', m.equipe ? 'text-slate-500' : 'opacity-75')}>
+                  <p className={cn('mt-1 text-[11px]', m.equipe ? 'text-neutral-500' : 'opacity-75')}>
                     {m.auteur} · {formatDate(m.date)}
                   </p>
                 </div>
               </div>
             ))}
           </div>
-          <div className="flex gap-2 border-t border-slate-100 p-4">
+          <div className="flex gap-2 border-t border-neutral-100 p-4">
             <Input placeholder="Votre message…" value={reponse} onChange={(e) => setReponse(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && envoyer()} />
             <Button onClick={envoyer}>
               <Icon name="message" className="h-4 w-4" /> Envoyer
@@ -134,7 +134,7 @@ export function Tickets(_: LibraryPageProps) {
               <option key={c}>{c}</option>
             ))}
           </Select>
-          <textarea value={form.texte} onChange={(e) => setForm({ ...form, texte: e.target.value })} rows={4} placeholder="Décrivez votre demande…" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-primary" />
+          <textarea value={form.texte} onChange={(e) => setForm({ ...form, texte: e.target.value })} rows={4} placeholder="Décrivez votre demande…" className="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus:border-primary" />
         </div>
       </Modal>
     </div>

@@ -23,14 +23,15 @@ export function contrastText(hex: string): string {
 
 export function applyBrand(brand: Brand): void {
   const root = document.documentElement
-  const primaire = brand.couleurs.primaire || '#2563eb'
-  const secondaire = brand.couleurs.secondaire || '#0f172a'
+  const primaire = brand.couleurs.primaire || '#171717'
+  const secondaire = brand.couleurs.secondaire || '#171717'
   const accent = brand.couleurs.accent || primaire
   root.style.setProperty('--brand-primary', primaire)
   root.style.setProperty('--brand-primary-fg', contrastText(primaire))
   root.style.setProperty('--brand-secondary', secondaire)
   root.style.setProperty('--brand-secondary-fg', contrastText(secondaire))
   root.style.setProperty('--brand-accent', accent)
+  root.style.setProperty('--brand-accent-fg', contrastText(accent))
   if (brand.police) {
     const family = brand.police.split(',')[0].trim()
     const id = 'brand-font'

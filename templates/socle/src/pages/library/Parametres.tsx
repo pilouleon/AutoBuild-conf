@@ -68,11 +68,11 @@ export function Parametres(_: LibraryPageProps) {
       ) : (
         <Card>
           <CardHeader title="Notifications" />
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-neutral-100">
             {Object.entries(notifs).map(([k, v]) => (
               <li key={k} className="flex items-center justify-between px-5 py-4">
-                <span className="text-sm text-slate-700">{k}</span>
-                <button onClick={() => setNotifs({ ...notifs, [k]: !v })} className={cn('relative h-6 w-11 rounded-full transition', v ? 'bg-primary' : 'bg-slate-200')} aria-pressed={v}>
+                <span className="text-sm text-neutral-700">{k}</span>
+                <button onClick={() => setNotifs({ ...notifs, [k]: !v })} className={cn('relative h-6 w-11 rounded-full transition', v ? 'bg-primary' : 'bg-neutral-200')} aria-pressed={v}>
                   <span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition', v ? 'left-[22px]' : 'left-0.5')} />
                 </button>
               </li>

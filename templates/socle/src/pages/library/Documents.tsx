@@ -56,35 +56,35 @@ export function Documents({ source }: LibraryPageProps) {
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
         <Card className="p-2">
           {dossiers.map((d) => (
-            <button key={d} onClick={() => setDossier(d)} className={cn('flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition', d === dossier ? 'bg-primary/10 font-medium text-primary' : 'text-slate-600 hover:bg-slate-50')}>
+            <button key={d} onClick={() => setDossier(d)} className={cn('flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition', d === dossier ? 'bg-primary/10 font-medium text-primary' : 'text-neutral-600 hover:bg-neutral-50')}>
               <Icon name="folder" className="h-4 w-4 shrink-0" />
               <span className="truncate">{d}</span>
-              <span className="ml-auto text-xs text-slate-400">{docs(d).length}</span>
+              <span className="ml-auto text-xs text-neutral-400">{docs(d).length}</span>
             </button>
           ))}
         </Card>
         <Card>
-          <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-3">
-            <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+          <div className="flex items-center justify-between gap-4 border-b border-neutral-100 px-5 py-3">
+            <p className="flex items-center gap-2 text-sm font-semibold text-neutral-900">
               <Icon name="folder" className="h-4 w-4 text-primary" /> {dossier}
             </p>
             <Input placeholder="Rechercher…" value={q} onChange={(e) => setQ(e.target.value)} className="w-56" />
           </div>
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-neutral-100">
             {liste.map((d) => (
-              <li key={d.id} className="group flex items-center gap-4 px-5 py-3 hover:bg-slate-50/60">
+              <li key={d.id} className="group flex items-center gap-4 px-5 py-3 hover:bg-neutral-50/60">
                 <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[10px] font-bold uppercase', d.ext === 'pdf' ? 'bg-rose-50 text-rose-600' : d.ext === 'xlsx' ? 'bg-emerald-50 text-emerald-600' : d.ext === 'jpg' ? 'bg-violet-50 text-violet-600' : 'bg-sky-50 text-sky-600')}>{d.ext}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-slate-900">{d.nom}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="truncate text-sm font-medium text-neutral-900">{d.nom}</p>
+                  <p className="text-xs text-neutral-500">
                     {d.taille} · modifié le {formatDate(d.date)}
                   </p>
                 </div>
                 {d.version > 1 && <Badge>v{d.version}</Badge>}
-                <span className="hidden items-center gap-2 text-xs text-slate-500 md:flex">
+                <span className="hidden items-center gap-2 text-xs text-neutral-500 md:flex">
                   <Avatar name={d.auteur} size="h-6 w-6" /> {d.auteur}
                 </span>
-                <button className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-primary" title="Télécharger">
+                <button className="rounded-md p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-primary" title="Télécharger">
                   <Icon name="download" className="h-4 w-4" />
                 </button>
               </li>

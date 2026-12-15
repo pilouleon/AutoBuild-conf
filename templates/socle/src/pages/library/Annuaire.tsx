@@ -45,11 +45,11 @@ export function Annuaire(_: LibraryPageProps) {
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {visibles.map((p) => (
-          <Card key={p.nom} className="cursor-pointer p-5 transition hover:shadow-md">
+          <Card key={p.nom} className="cursor-pointer p-5 transition-colors hover:bg-muted/40">
             <div onClick={() => setFiche(p)} className="flex flex-col items-center text-center">
               <Avatar name={p.nom} size="h-14 w-14 text-base" />
-              <p className="mt-3 text-sm font-semibold text-slate-900">{p.nom}</p>
-              <p className="text-xs text-slate-500">{membres ? p.entreprise : p.poste}</p>
+              <p className="mt-3 text-sm font-semibold text-neutral-900">{p.nom}</p>
+              <p className="text-xs text-neutral-500">{membres ? p.entreprise : p.poste}</p>
               <div className="mt-3">
                 <Badge color="marque">{membres ? p.site : p.service}</Badge>
               </div>
@@ -60,18 +60,18 @@ export function Annuaire(_: LibraryPageProps) {
       <Modal open={!!fiche} onClose={() => setFiche(null)} title={fiche?.nom ?? ''}>
         {fiche && (
           <div className="space-y-3 text-sm">
-            <p className="text-slate-600">
+            <p className="text-neutral-600">
               {fiche.poste}
               {membres ? ` · ${fiche.entreprise}` : ` · ${fiche.service}`}
             </p>
-            <p className="flex items-center gap-2 text-slate-700">
-              <Icon name="mail" className="h-4 w-4 text-slate-400" /> {fiche.email}
+            <p className="flex items-center gap-2 text-neutral-700">
+              <Icon name="mail" className="h-4 w-4 text-neutral-400" /> {fiche.email}
             </p>
-            <p className="flex items-center gap-2 text-slate-700">
-              <Icon name="phone" className="h-4 w-4 text-slate-400" /> {fiche.tel}
+            <p className="flex items-center gap-2 text-neutral-700">
+              <Icon name="phone" className="h-4 w-4 text-neutral-400" /> {fiche.tel}
             </p>
-            <p className="flex items-center gap-2 text-slate-700">
-              <Icon name="pin" className="h-4 w-4 text-slate-400" /> {fiche.site}
+            <p className="flex items-center gap-2 text-neutral-700">
+              <Icon name="pin" className="h-4 w-4 text-neutral-400" /> {fiche.site}
             </p>
           </div>
         )}

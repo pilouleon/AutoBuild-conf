@@ -77,7 +77,7 @@ export function Devis({ source }: LibraryPageProps) {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 text-left text-xs text-slate-500">
+                  <tr className="border-b border-neutral-100 text-left text-xs text-neutral-500">
                     <th className="px-5 py-2.5 font-medium">Désignation</th>
                     <th className="w-20 px-2 py-2.5 font-medium">Qté</th>
                     <th className="w-24 px-2 py-2.5 font-medium">Unité</th>
@@ -89,7 +89,7 @@ export function Devis({ source }: LibraryPageProps) {
                 </thead>
                 <tbody>
                   {lignes.map((l) => (
-                    <tr key={l.id} className="border-b border-slate-50">
+                    <tr key={l.id} className="border-b border-neutral-50">
                       <td className="px-5 py-2">
                         <Input value={l.designation} onChange={(e) => set(l.id, { designation: e.target.value })} />
                       </td>
@@ -105,9 +105,9 @@ export function Devis({ source }: LibraryPageProps) {
                       <td className="px-2 py-2">
                         <Input type="number" value={l.remise} onChange={(e) => set(l.id, { remise: Number(e.target.value) })} />
                       </td>
-                      <td className="px-5 py-2 text-right font-medium text-slate-900">{formatValue(l.quantite * l.pu * (1 - l.remise / 100), 'euro')}</td>
+                      <td className="px-5 py-2 text-right font-medium text-neutral-900">{formatValue(l.quantite * l.pu * (1 - l.remise / 100), 'euro')}</td>
                       <td className="pr-3">
-                        <button onClick={() => setLignes(lignes.filter((x) => x.id !== l.id))} className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-rose-600" title="Supprimer la ligne">
+                        <button onClick={() => setLignes(lignes.filter((x) => x.id !== l.id))} className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-rose-600" title="Supprimer la ligne">
                           <Icon name="x" className="h-4 w-4" />
                         </button>
                       </td>
@@ -149,25 +149,25 @@ export function Devis({ source }: LibraryPageProps) {
           <div className="flex items-start justify-between">
             <div>
               <BrandMark size="h-10" />
-              <p className="mt-3 text-sm font-semibold text-slate-900">{brand.nomEntreprise}</p>
-              <p className="text-xs text-slate-500">{pickVille(brand.nomEntreprise)}</p>
+              <p className="mt-3 text-sm font-semibold text-neutral-900">{brand.nomEntreprise}</p>
+              <p className="text-xs text-neutral-500">{pickVille(brand.nomEntreprise)}</p>
             </div>
             <div className="text-right">
               <p className="text-xl font-semibold text-primary">DEVIS</p>
-              <p className="text-sm text-slate-600">{numero}</p>
-              <p className="text-xs text-slate-500">Valable {validite} jours</p>
+              <p className="text-sm text-neutral-600">{numero}</p>
+              <p className="text-xs text-neutral-500">Valable {validite} jours</p>
             </div>
           </div>
-          <div className="mt-8 rounded-lg bg-slate-50 p-4">
-            <p className="text-xs uppercase tracking-wider text-slate-400">Destinataire</p>
-            <p className="mt-1 text-sm font-medium text-slate-900">{client}</p>
+          <div className="mt-8 rounded-lg bg-neutral-50 p-4">
+            <p className="text-xs font-medium text-neutral-500">Destinataire</p>
+            <p className="mt-1 text-sm font-medium text-neutral-900">{client}</p>
           </div>
-          <p className="mt-6 text-sm text-slate-700">
+          <p className="mt-6 text-sm text-neutral-700">
             <span className="font-medium">Objet :</span> {objet}
           </p>
           <table className="mt-4 w-full text-sm">
             <thead>
-              <tr className="border-b-2 border-primary text-left text-xs text-slate-500">
+              <tr className="border-b-2 border-primary text-left text-xs text-neutral-500">
                 <th className="py-2 font-medium">Désignation</th>
                 <th className="py-2 text-right font-medium">Qté</th>
                 <th className="py-2 text-right font-medium">P.U. HT</th>
@@ -176,16 +176,16 @@ export function Devis({ source }: LibraryPageProps) {
             </thead>
             <tbody>
               {lignes.map((l) => (
-                <tr key={l.id} className="border-b border-slate-100">
-                  <td className="py-2 text-slate-800">
+                <tr key={l.id} className="border-b border-neutral-100">
+                  <td className="py-2 text-neutral-800">
                     {l.designation}
-                    {l.remise > 0 && <span className="ml-2 text-xs text-slate-500">(remise {l.remise} %)</span>}
+                    {l.remise > 0 && <span className="ml-2 text-xs text-neutral-500">(remise {l.remise} %)</span>}
                   </td>
-                  <td className="py-2 text-right text-slate-600">
+                  <td className="py-2 text-right text-neutral-600">
                     {l.quantite} {l.unite}
                   </td>
-                  <td className="py-2 text-right text-slate-600">{formatValue(l.pu, 'euro')}</td>
-                  <td className="py-2 text-right font-medium text-slate-900">{formatValue(l.quantite * l.pu * (1 - l.remise / 100), 'euro')}</td>
+                  <td className="py-2 text-right text-neutral-600">{formatValue(l.pu, 'euro')}</td>
+                  <td className="py-2 text-right font-medium text-neutral-900">{formatValue(l.quantite * l.pu * (1 - l.remise / 100), 'euro')}</td>
                 </tr>
               ))}
             </tbody>
@@ -193,7 +193,7 @@ export function Devis({ source }: LibraryPageProps) {
           <div className="ml-auto mt-6 w-64">
             <Totaux ht={ht} tva={tva} flat />
           </div>
-          <p className="mt-10 text-xs text-slate-400">Bon pour accord — date et signature du client :</p>
+          <p className="mt-10 text-xs text-neutral-400">Bon pour accord — date et signature du client :</p>
         </Card>
       )}
     </div>
@@ -207,15 +207,15 @@ function pickVille(seed: string): string {
 function Totaux({ ht, tva, flat }: { ht: number; tva: number; flat?: boolean }) {
   const content = (
     <div className="space-y-2 text-sm">
-      <div className="flex justify-between text-slate-600">
+      <div className="flex justify-between text-neutral-600">
         <span>Total HT</span>
         <span>{formatValue(Math.round(ht), 'euro')}</span>
       </div>
-      <div className="flex justify-between text-slate-600">
+      <div className="flex justify-between text-neutral-600">
         <span>TVA 20 %</span>
         <span>{formatValue(Math.round(tva), 'euro')}</span>
       </div>
-      <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-semibold text-slate-900">
+      <div className="flex justify-between border-t border-neutral-200 pt-2 text-base font-semibold text-neutral-900">
         <span>Total TTC</span>
         <span className="text-primary">{formatValue(Math.round(ht + tva), 'euro')}</span>
       </div>

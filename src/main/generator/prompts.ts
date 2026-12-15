@@ -37,7 +37,7 @@ ${c.stepNumber > 1 ? 'Tu as déjà fait des étapes précédentes : garde ce qui
 Fais maintenant du sur-mesure :
 1. Lis CLAUDE.md puis src/mockup/app.json et src/mockup/types.ts.
 2. Ajuste app.json : titre de l'application parlant pour le prospect, navigation dans l'ordre logique de son métier, entités et champs avec SES mots, statuts qui correspondent à son processus, rôles.
-3. Si le prospect a décrit un écran ou un processus clé (voir processus, ecrans_prioritaires, objectifs), crée UNE page sur mesure soignée dans src/pages/custom/ qui le met en scène (ex. planning, suivi d'étapes, carte, vue synthèse), enregistre-la et ajoute-la à la navigation.
+3. Si le prospect a décrit un écran ou un processus clé (voir processus, ecrans_prioritaires, objectifs), commence par chercher une page de la bibliothèque qui s'en approche et adapte-la ; sinon crée UNE page sur mesure soignée dans src/pages/custom/ qui le met en scène (ex. planning, suivi d'étapes, carte, vue synthèse), composée avec les composants d'interface existants (section « Design » de CLAUDE.md), enregistre-la et ajoute-la à la navigation.
 4. Ne touche pas aux fichiers interdits par CLAUDE.md.
 Va vite : environ ${c.minutesLeft ?? 4} minutes.`
 
@@ -59,7 +59,7 @@ Le rendez-vous se termine, le commercial va partager son écran dans quelques in
 1. Vérifie que chaque entrée de la navigation mène à une page remplie et cohérente (pas de page vide, pas de libellé anglais ou générique du type « Élément 1 »).
 2. Vérifie que ce que le prospect a dit (brief) se retrouve dans la maquette avec ses mots ; ajoute ce qui manque si c'est rapide.
 3. Tableau de bord : indicateurs cités par le prospect en premier, titres clairs.
-4. Corrige les incohérences visibles. Pas de nouvelle grosse fonctionnalité.
+4. Corrige les incohérences visibles et tout ce qui « fait IA » (dégradés, émojis, icônes dans des pastilles colorées, styles écrits à la main au lieu des composants du projet). Pas de nouvelle grosse fonctionnalité.
 Environ ${c.minutesLeft ?? 3} minutes.`
 
     case 'correction':

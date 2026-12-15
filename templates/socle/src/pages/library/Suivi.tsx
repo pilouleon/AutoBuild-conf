@@ -24,7 +24,7 @@ export function Suivi({ source }: LibraryPageProps) {
     return (
       <div>
         <PageHeader title="Suivi des étapes" />
-        <Card className="p-10 text-center text-sm text-slate-500">Aucun circuit à suivre pour le moment.</Card>
+        <Card className="p-10 text-center text-sm text-neutral-500">Aucun circuit à suivre pour le moment.</Card>
       </div>
     )
 
@@ -47,28 +47,28 @@ export function Suivi({ source }: LibraryPageProps) {
       />
       <div className="mb-6 grid gap-3" style={{ gridTemplateColumns: `repeat(${etapes.length}, minmax(0, 1fr))` }}>
         {parEtape.map(({ e, n }, i) => (
-          <button key={e} onClick={() => setFiltre(filtre === e ? '' : e)} className={cn('relative rounded-xl border bg-white p-4 text-left shadow-sm transition', filtre === e ? 'border-primary ring-2 ring-primary/20' : 'border-slate-200 hover:border-slate-300')}>
-            <p className="text-xs font-medium text-slate-500">
+          <button key={e} onClick={() => setFiltre(filtre === e ? '' : e)} className={cn('relative rounded-xl border bg-white p-4 text-left shadow-xs transition', filtre === e ? 'border-primary ring-2 ring-primary/20' : 'border-neutral-200 hover:border-neutral-300')}>
+            <p className="text-xs font-medium text-neutral-500">
               Étape {i + 1}
             </p>
-            <p className="mt-0.5 truncate text-sm font-semibold text-slate-900">{e}</p>
+            <p className="mt-0.5 truncate text-sm font-semibold text-neutral-900">{e}</p>
             <p className="mt-2 text-2xl font-semibold text-primary">{n}</p>
           </button>
         ))}
       </div>
       <Card>
         <CardHeader title={`${visibles.length} ${visibles.length > 1 ? entity.labelPluriel.toLowerCase() : entity.label.toLowerCase()}`} subtitle="Cliquez sur l’étape suivante pour faire avancer un élément." />
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-neutral-100">
           {visibles.map((r) => {
             const s = String(r[statut.id] ?? '')
             const idx = etapes.indexOf(s)
             return (
               <li key={String(r.id)} className="flex flex-wrap items-center gap-4 px-5 py-4">
                 <div className="w-64 min-w-0">
-                  <button onClick={() => nav && navigate(`${nav.id}/${r.id}`)} className="truncate text-left text-sm font-medium text-slate-900 hover:text-primary">
+                  <button onClick={() => nav && navigate(`${nav.id}/${r.id}`)} className="truncate text-left text-sm font-medium text-neutral-900 hover:text-primary">
                     {titleOf(entity, r)}
                   </button>
-                  <p className="truncate text-xs text-slate-500">
+                  <p className="truncate text-xs text-neutral-500">
                     {[personne && r[personne.id], date && r[date.id] && formatDate(String(r[date.id]))].filter(Boolean).join(' · ')}
                   </p>
                 </div>
@@ -80,12 +80,12 @@ export function Suivi({ source }: LibraryPageProps) {
                         onClick={() => updateRow(entity.id, String(r.id), { [statut.id]: e })}
                         className={cn(
                           'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold transition',
-                          idx === -1 ? 'bg-slate-100 text-slate-400' : i < idx ? 'bg-primary text-primary-fg' : i === idx ? 'bg-primary/15 text-primary ring-2 ring-primary' : 'bg-slate-100 text-slate-400 hover:bg-slate-200'
+                          idx === -1 ? 'bg-neutral-100 text-neutral-400' : i < idx ? 'bg-primary text-primary-fg' : i === idx ? 'bg-primary/15 text-primary ring-2 ring-primary' : 'bg-neutral-100 text-neutral-400 hover:bg-neutral-200'
                         )}
                       >
                         {i < idx ? <Icon name="check" className="h-3.5 w-3.5" /> : i + 1}
                       </button>
-                      {i < etapes.length - 1 && <div className={cn('mx-1 h-0.5 flex-1 rounded', i < idx ? 'bg-primary' : 'bg-slate-200')} />}
+                      {i < etapes.length - 1 && <div className={cn('mx-1 h-0.5 flex-1 rounded', i < idx ? 'bg-primary' : 'bg-neutral-200')} />}
                     </div>
                   ))}
                 </div>

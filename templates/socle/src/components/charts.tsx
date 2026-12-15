@@ -1,70 +1,99 @@
-// Graphiques SVG légers (barres, courbe, donut) aux couleurs de la marque.
+// Graphiques Recharts (https://recharts.org) dans l'enveloppe « chart » de shadcn/ui, aux couleurs de la marque.
+// Même interface qu'avant : <BarChart data={[{ label, valeur }]} format="euro" />, LineChart, DonutChart.
+// Pour un graphique sur mesure : import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
+// et les composants de 'recharts' (AreaChart, BarChart, LineChart, PieChart, RadialBarChart…).
+import { Area, AreaChart, Bar, BarChart as RBarChart, CartesianGrid, Cell, Label, Pie, PieChart, XAxis, YAxis } from 'recharts'
 import { formatValue } from '../lib/format'
+import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from './ui/chart'
 
 type Datum = { label: string; valeur: number }
 
-const PALETTE = ['var(--brand-primary)', 'var(--brand-secondary)', 'var(--brand-accent)', '#94a3b8', '#cbd5e1', '#64748b']
+const PALETTE = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'oklch(0.556 0 0)']
+
+const config: ChartConfig = { valeur: { label: 'Valeur', color: 'var(--chart-1)' } }
+
+/** Valeur courte pour les axes (espaces insécables : Recharts coupe les étiquettes sur les espaces). */
+function compact(v: number, format?: string): string {
+  return compactRaw(v, format).replace(/ /g, '\u00a0')
+}
+
+function compactRaw(v: number, format?: string): string {
+  if (format === 'pourcent') return `${v} %`
+  if (Math.abs(v) >= 1_000_000) return `${(v / 1_000_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M${format === 'euro' ? ' €' : ''}`
+  if (Math.abs(v) >= 1_000) return `${(v / 1_000).toLocaleString('fr-FR', { maximumFractionDigits: 0 })} k${format === 'euro' ? ' €' : ''}`
+  return v.toLocaleString('fr-FR')
+}
 
 export function BarChart({ data, format }: { data: Datum[]; format?: string }) {
-  const max = Math.max(1, ...data.map((d) => d.valeur))
   return (
-    <div className="flex h-48 items-end gap-3 px-1">
-      {data.map((d) => (
-        <div key={d.label} className="group flex flex-1 flex-col items-center gap-2">
-          <span className="text-[11px] font-medium text-slate-500 opacity-0 transition group-hover:opacity-100">{formatValue(d.valeur, format)}</span>
-          <div className="w-full rounded-t-md bg-primary/85 transition group-hover:bg-primary" style={{ height: `${Math.max(4, (d.valeur / max) * 140)}px` }} />
-          <span className="text-[11px] text-slate-500">{d.label}</span>
-        </div>
-      ))}
-    </div>
+    <ChartContainer config={config} className="aspect-auto h-56 w-full">
+      <RBarChart accessibilityLayer data={data} margin={{ top: 8, left: 4, right: 4 }}>
+        <CartesianGrid vertical={false} strokeDasharray="3 3" />
+        <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={10} />
+        <YAxis tickLine={false} axisLine={false} width={56} tickFormatter={(v: number) => compact(v, format)} />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent formatter={(v) => formatValue(v as number, format)} />} />
+        <Bar dataKey="valeur" fill="var(--color-valeur)" radius={[6, 6, 0, 0]} maxBarSize={48} />
+      </RBarChart>
+    </ChartContainer>
   )
 }
 
 export function LineChart({ data, format }: { data: Datum[]; format?: string }) {
-  const w = 480
-  const h = 170
-  const max = Math.max(1, ...data.map((d) => d.valeur))
-  const min = Math.min(0, ...data.map((d) => d.valeur))
-  const x = (i: number) => (data.length <= 1 ? w / 2 : (i / (data.length - 1)) * (w - 20) + 10)
-  const y = (v: number) => h - 20 - ((v - min) / (max - min || 1)) * (h - 40)
-  const points = data.map((d, i) => `${x(i)},${y(d.valeur)}`).join(' ')
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="h-48 w-full">
-      <polyline points={`10,${h - 20} ${points} ${x(data.length - 1)},${h - 20}`} fill="var(--brand-primary)" opacity={0.08} />
-      <polyline points={points} fill="none" stroke="var(--brand-primary)" strokeWidth={2.5} strokeLinejoin="round" />
-      {data.map((d, i) => (
-        <g key={d.label}>
-          <circle cx={x(i)} cy={y(d.valeur)} r={3.5} fill="white" stroke="var(--brand-primary)" strokeWidth={2} />
-          <text x={x(i)} y={h - 4} textAnchor="middle" className="fill-slate-500 text-[11px]">{d.label}</text>
-          <title>{formatValue(d.valeur, format)}</title>
-        </g>
-      ))}
-    </svg>
+    <ChartContainer config={config} className="aspect-auto h-56 w-full">
+      <AreaChart accessibilityLayer data={data} margin={{ top: 8, left: 4, right: 12 }}>
+        <defs>
+          <linearGradient id="fillValeur" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor="var(--color-valeur)" stopOpacity={0.25} />
+            <stop offset="95%" stopColor="var(--color-valeur)" stopOpacity={0.02} />
+          </linearGradient>
+        </defs>
+        <CartesianGrid vertical={false} strokeDasharray="3 3" />
+        <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={10} />
+        <YAxis tickLine={false} axisLine={false} width={56} tickFormatter={(v: number) => compact(v, format)} />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent formatter={(v) => formatValue(v as number, format)} />} />
+        <Area dataKey="valeur" type="monotone" fill="url(#fillValeur)" stroke="var(--color-valeur)" strokeWidth={2} />
+      </AreaChart>
+    </ChartContainer>
   )
 }
 
 export function DonutChart({ data, format }: { data: Datum[]; format?: string }) {
-  const total = data.reduce((s, d) => s + d.valeur, 0) || 1
-  let acc = 0
-  const r = 52
-  const c = 2 * Math.PI * r
+  const total = data.reduce((s, d) => s + d.valeur, 0)
+  const rows = data.map((d, i) => ({ ...d, fill: PALETTE[i % PALETTE.length] }))
   return (
-    <div className="flex items-center gap-6">
-      <svg viewBox="0 0 140 140" className="h-40 w-40 shrink-0 -rotate-90">
-        <circle cx="70" cy="70" r={r} fill="none" stroke="#f1f5f9" strokeWidth={18} />
-        {data.map((d, i) => {
-          const len = (d.valeur / total) * c
-          const el = <circle key={d.label} cx="70" cy="70" r={r} fill="none" stroke={PALETTE[i % PALETTE.length]} strokeWidth={18} strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-acc} />
-          acc += len
-          return el
-        })}
-      </svg>
-      <ul className="space-y-2 text-sm">
-        {data.map((d, i) => (
+    <div className="flex flex-wrap items-center gap-6">
+      <ChartContainer config={config} className="aspect-square h-48 shrink-0">
+        <PieChart>
+          <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel formatter={(v) => formatValue(v as number, format)} />} />
+          <Pie data={rows} dataKey="valeur" nameKey="label" innerRadius={56} outerRadius={80} strokeWidth={2} stroke="var(--background)">
+            {rows.map((r) => (
+              <Cell key={r.label} fill={r.fill} />
+            ))}
+            <Label
+              content={({ viewBox }) => {
+                if (!viewBox || !('cx' in viewBox)) return null
+                return (
+                  <text x={viewBox.cx} y={viewBox.cy} textAnchor="middle" dominantBaseline="middle">
+                    <tspan x={viewBox.cx} y={viewBox.cy} className="fill-foreground text-xl font-semibold">
+                      {compact(total, format)}
+                    </tspan>
+                    <tspan x={viewBox.cx} y={(viewBox.cy ?? 0) + 20} className="fill-muted-foreground text-xs">
+                      Total
+                    </tspan>
+                  </text>
+                )
+              }}
+            />
+          </Pie>
+        </PieChart>
+      </ChartContainer>
+      <ul className="grid min-w-40 flex-1 gap-2 text-sm">
+        {rows.map((d) => (
           <li key={d.label} className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: PALETTE[i % PALETTE.length] }} />
-            <span className="text-slate-600">{d.label}</span>
-            <span className="font-medium text-slate-900">{formatValue(d.valeur, format)}</span>
+            <span className="size-2.5 shrink-0 rounded-[2px]" style={{ background: d.fill }} />
+            <span className="text-muted-foreground">{d.label}</span>
+            <span className="ml-auto font-medium tabular-nums text-foreground">{formatValue(d.valeur, format)}</span>
           </li>
         ))}
       </ul>

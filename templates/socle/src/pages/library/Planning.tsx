@@ -75,27 +75,27 @@ export function Planning({ source }: LibraryPageProps) {
         }
       />
       <Card>
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+        <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-3">
           <div className="flex items-center gap-1">
-            <button onClick={() => setOffset(offset - 1)} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" title="Semaine précédente">
+            <button onClick={() => setOffset(offset - 1)} className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100" title="Semaine précédente">
               <Icon name="chevronLeft" className="h-4 w-4" />
             </button>
-            <button onClick={() => setOffset(offset + 1)} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" title="Semaine suivante">
+            <button onClick={() => setOffset(offset + 1)} className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100" title="Semaine suivante">
               <Icon name="chevronRight" className="h-4 w-4" />
             </button>
-            <p className="ml-2 text-sm font-semibold text-slate-900">
+            <p className="ml-2 text-sm font-semibold text-neutral-900">
               Semaine du {debut} au {fin}
             </p>
           </div>
-          <p className="text-xs text-slate-500">{inWeek.length} élément{inWeek.length > 1 ? 's' : ''} cette semaine</p>
+          <p className="text-xs text-neutral-500">{inWeek.length} élément{inWeek.length > 1 ? 's' : ''} cette semaine</p>
         </div>
         {vue === 'personnes' ? (
           <div className="overflow-x-auto">
             <div className="grid min-w-[860px]" style={{ gridTemplateColumns: '180px repeat(5, minmax(0, 1fr))' }}>
-              <div className="border-b border-slate-100 bg-slate-50/60" />
+              <div className="border-b border-neutral-100 bg-neutral-50/60" />
               {days.map((d, i) => (
-                <div key={i} className={cn('border-b border-l border-slate-100 bg-slate-50/60 px-3 py-2 text-xs font-medium text-slate-500', isoDay(d) === isoDay(new Date()) && 'text-primary')}>
-                  {JOURS[i]} <span className="text-slate-400">{d.getDate()}</span>
+                <div key={i} className={cn('border-b border-l border-neutral-100 bg-neutral-50/60 px-3 py-2 text-xs font-medium text-neutral-500', isoDay(d) === isoDay(new Date()) && 'text-primary')}>
+                  {JOURS[i]} <span className="text-neutral-400">{d.getDate()}</span>
                 </div>
               ))}
               {lignes.map((p) => (
@@ -104,15 +104,15 @@ export function Planning({ source }: LibraryPageProps) {
             </div>
           </div>
         ) : (
-          <ul className="divide-y divide-slate-100">
-            {inWeek.length === 0 && <li className="px-5 py-10 text-center text-sm text-slate-500">Rien de prévu cette semaine.</li>}
+          <ul className="divide-y divide-neutral-100">
+            {inWeek.length === 0 && <li className="px-5 py-10 text-center text-sm text-neutral-500">Rien de prévu cette semaine.</li>}
             {[...inWeek]
               .sort((a, b) => String(a[dateField!]).localeCompare(String(b[dateField!])))
               .map((r) => (
-                <li key={String(r.id)} onClick={() => nav && navigate(`${nav.id}/${r.id}`)} className="flex cursor-pointer items-center gap-4 px-5 py-3 hover:bg-slate-50">
-                  <span className="w-28 text-xs font-medium text-slate-500">{new Date(String(r[dateField!])).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' })}</span>
-                  <span className="flex-1 text-sm font-medium text-slate-900">{entity && titleOf(entity, r)}</span>
-                  {personField && <span className="text-sm text-slate-500">{String(r[personField] ?? '')}</span>}
+                <li key={String(r.id)} onClick={() => nav && navigate(`${nav.id}/${r.id}`)} className="flex cursor-pointer items-center gap-4 px-5 py-3 hover:bg-neutral-50">
+                  <span className="w-28 text-xs font-medium text-neutral-500">{new Date(String(r[dateField!])).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' })}</span>
+                  <span className="flex-1 text-sm font-medium text-neutral-900">{entity && titleOf(entity, r)}</span>
+                  {personField && <span className="text-sm text-neutral-500">{String(r[personField] ?? '')}</span>}
                   {statusField && r[statusField] && <Badge color={statusColor(String(r[statusField]))}>{String(r[statusField])}</Badge>}
                 </li>
               ))}
@@ -126,16 +126,16 @@ export function Planning({ source }: LibraryPageProps) {
 function Ligne({ p, days, rows, onDay, personField, statusField, title, open }: { p: string; days: Date[]; rows: Row[]; onDay: (r: Row, day: string) => boolean; personField?: string; statusField?: string; title: (r: Row) => string; open: (r: Row) => void }) {
   return (
     <>
-      <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
-        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
+      <div className="flex items-center gap-2 border-b border-neutral-100 px-4 py-3">
+        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-medium text-foreground">
           {p.split(/\s+/).map((x) => x[0]).slice(0, 2).join('')}
         </span>
-        <span className="truncate text-sm font-medium text-slate-700">{p}</span>
+        <span className="truncate text-sm font-medium text-neutral-700">{p}</span>
       </div>
       {days.map((d, i) => {
         const items = rows.filter((r) => (!personField || String(r[personField] ?? 'Non affecté') === p) && onDay(r, isoDay(d)))
         return (
-          <div key={i} className="min-h-[76px] space-y-1.5 border-b border-l border-slate-100 p-1.5">
+          <div key={i} className="min-h-[76px] space-y-1.5 border-b border-l border-neutral-100 p-1.5">
             {items.map((r) => {
               const s = statusField ? String(r[statusField] ?? '') : ''
               const c = statusColor(s)
@@ -144,12 +144,12 @@ function Ligne({ p, days, rows, onDay, personField, statusField, title, open }: 
                   key={String(r.id)}
                   onClick={() => open(r)}
                   className={cn(
-                    'block w-full rounded-md border-l-[3px] bg-white px-2 py-1.5 text-left shadow-sm ring-1 ring-slate-200 transition hover:ring-primary/40',
+                    'block w-full rounded-md border-l-[3px] bg-white px-2 py-1.5 text-left shadow-xs ring-1 ring-neutral-200 transition hover:ring-primary/40',
                     c === 'rouge' ? 'border-rose-500' : c === 'orange' ? 'border-amber-500' : c === 'vert' ? 'border-emerald-500' : 'border-primary'
                   )}
                 >
-                  <p className="truncate text-xs font-medium text-slate-800">{title(r)}</p>
-                  {s && <p className="truncate text-[11px] text-slate-500">{s}</p>}
+                  <p className="truncate text-xs font-medium text-neutral-800">{title(r)}</p>
+                  {s && <p className="truncate text-[11px] text-neutral-500">{s}</p>}
                 </button>
               )
             })}

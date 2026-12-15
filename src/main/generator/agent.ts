@@ -32,8 +32,11 @@ export interface AgentRunResult {
 }
 
 const TOOLS = ['Read', 'Write', 'Edit', 'Glob', 'Grep']
-const APPEND =
-  'Tu travailles en temps réel pendant un rendez-vous commercial : sois rapide et va droit au but. Suis strictement le CLAUDE.md du projet. Termine par une phrase qui résume ce que tu as changé.'
+// Règles de design communes à tous les templates (intégrés ou fournis par l'agence, avec leur propre code) :
+// la maquette se construit avec les composants et bibliothèques d'interface déjà présents, jamais avec un style inventé.
+export const DESIGN_RULES =
+  "Design : construis l'interface uniquement avec les composants, la mise en page et les bibliothèques d'interface déjà présents dans le projet (son kit de composants, ses pages existantes, ses icônes et graphiques installés) ; n'invente pas de style et n'écris pas à la main un composant qui existe déjà. La maquette doit ressembler à un logiciel métier professionnel, pas à une interface générée par IA : aucun dégradé décoratif, aucune tache floue ni effet verre, aucun émoji, aucune icône étincelles, aucune icône dans une pastille de couleur sur chaque carte, pas de violet ou d'indigo par défaut, pas de phrase marketing creuse ; couleur de la marque pour l'action principale, l'élément actif et les graphiques, le reste en neutres."
+const APPEND = `Tu travailles en temps réel pendant un rendez-vous commercial : sois rapide et va droit au but. Suis strictement le CLAUDE.md du projet. ${DESIGN_RULES} Termine par une phrase qui résume ce que tu as changé.`
 
 /** Dans l'app packagée, le binaire de l'agent est hors de l'archive asar. */
 function executablePath(): string | undefined {
