@@ -1,4 +1,4 @@
-import type { AppData, KeysStatus, MaquettePage, NouveauRdvInput, Prospect, Rdv, ScenarioInfo, SessionState, Settings, Speaker, TemplateInfo } from '../shared/types'
+import type { AppData, KeysStatus, MaquettePage, NouveauRdvInput, Prospect, Rdv, ScenarioInfo, SessionState, Settings, Speaker, TemplateInfo, UpdateState } from '../shared/types'
 
 export type RdvPatch = Partial<Pick<Rdv, 'debut' | 'dureeMin' | 'lienVisio' | 'contexte' | 'notes' | 'interlocuteurs' | 'templateChoisi'>>
 export type ProspectPatch = Partial<Pick<Prospect, 'nom' | 'siteUrl' | 'secteur' | 'notes' | 'interlocuteurs'>>
@@ -10,6 +10,12 @@ export interface AutoBuildApi {
   // Données enregistrées sur le poste (prospects, rendez-vous).
   getData(): Promise<AppData>
   onData(cb: (d: AppData) => void): () => void
+
+  // Mises à jour de l'application (téléchargées en arrière-plan, installées au clic).
+  getUpdate(): Promise<UpdateState>
+  onUpdate(cb: (s: UpdateState) => void): () => void
+  checkUpdate(): Promise<UpdateState>
+  installUpdate(): Promise<void>
 
   getSettings(): Promise<Settings>
   saveSettings(s: Settings): Promise<Settings>

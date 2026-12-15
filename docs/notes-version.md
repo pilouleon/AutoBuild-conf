@@ -22,6 +22,15 @@ L'application n'est pas encore signée par un certificat payant : le système af
   *Ouvrir quand même* à côté d'AutoBuild. Si le message dit « endommagé », ouvrir le Terminal et taper :
   `xattr -cr /Applications/AutoBuild.app`
 
+### Nouveautés de la version 0.4.1
+
+- **Mises à jour automatiques** : quand une nouvelle version est publiée, AutoBuild la télécharge en arrière-plan
+  et affiche « Mise à jour disponible » dans le menu. Un clic sur *Installer et redémarrer* : AutoBuild se ferme,
+  s'installe et redémarre, avec vos rendez-vous et réglages. Jamais pendant un rendez-vous.
+  Détails et recherche manuelle : Paramètres › *À propos*.
+- Cette version s'installe encore à la main (comme ci-dessous) ; les suivantes arriveront toutes seules.
+- Mac : l'application doit être dans le dossier Applications (pas lancée depuis l'image disque) pour se mettre à jour.
+
 ### Nouveautés de la version 0.4
 
 **Nouvelle organisation des écrans et nouveau design.** L'ancienne version reste disponible dans les versions

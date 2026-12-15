@@ -16,6 +16,7 @@ import { toInfo } from './generator/templates'
 import { Session } from './session'
 import { SettingsStore } from './settings'
 import { Store } from './store'
+import { Updater } from './updater'
 import { listScenarios } from './transcription/scenario'
 
 // Capture de l'audio système sur macOS (ScreenCaptureKit / Core Audio taps) : fonctionnalités Chromium
@@ -35,6 +36,7 @@ let presentWindow: BrowserWindow | undefined
 let settingsStore: SettingsStore
 let store: Store
 let session: Session
+let updater: Updater
 type WidgetMode = 'ouvert' | 'reduit'
 let widgetMode: WidgetMode = 'ouvert'
 /** L'utilisateur quitte l'application (Cmd+Q, menu) : les fenêtres se ferment même pendant un rendez-vous. */
@@ -253,6 +255,9 @@ function rdvOrThrow(id: string): Rdv {
 function registerIpc(): void {
   ipcMain.handle('state:get', () => session.state)
   ipcMain.handle('data:get', () => store.all())
+  ipcMain.handle('update:get', () => updater.state)
+  ipcMain.handle('update:check', () => updater.check())
+  ipcMain.handle('update:install', () => updater.install())
   ipcMain.handle('settings:get', () => settingsStore.get())
   ipcMain.handle('settings:save', (_e, s: Settings) => settingsStore.save(s))
   const keysStatus = async () => ({ ...(await session.keysStatus()), chiffrement: settingsStore.encryptionAvailable() })
@@ -449,9 +454,14 @@ app.whenReady().then(() => {
     },
     onState
   })
+  updater = new Updater(
+    (s) => send('update', s),
+    () => session.state.phase !== 'ecoute' && session.state.phase !== 'finalisation'
+  )
   setupPermissions()
   registerIpc()
   createMainWindow()
+  updater.start()
   // Raccourci global : passer du widget à l'interface (et inversement) pendant un rendez-vous.
   globalShortcut.register(SHORTCUT, () => {
     const live = session.state.phase === 'ecoute' || session.state.phase === 'finalisation'

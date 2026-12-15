@@ -1,6 +1,6 @@
 // Accès aux données dans l'interface : état du rendez-vous en direct, rendez-vous enregistrés, réglages.
 import { createContext, useContext, useEffect, useState } from 'react'
-import type { AppData, KeysStatus, Prospect, Rdv, ScenarioInfo, SessionState, Settings, TemplateInfo } from '@shared/types'
+import type { AppData, KeysStatus, Prospect, Rdv, ScenarioInfo, SessionState, Settings, TemplateInfo, UpdateState } from '@shared/types'
 
 export function useSessionState(): SessionState | undefined {
   const [state, setState] = useState<SessionState>()
@@ -18,6 +18,24 @@ export function useAppData(): AppData | undefined {
     return window.autobuild.onData((d) => setData({ ...d }))
   }, [])
   return data
+}
+
+export function useUpdate(): UpdateState | undefined {
+  const [state, setState] = useState<UpdateState>()
+  useEffect(() => {
+    void window.autobuild.getUpdate().then(setState)
+    return window.autobuild.onUpdate(setState)
+  }, [])
+  return state
+}
+
+/** Installe la mise à jour prête (l'application se ferme, puis redémarre). */
+export async function installUpdate(toast: (msg: string, err?: boolean) => void): Promise<void> {
+  try {
+    await window.autobuild.installUpdate()
+  } catch (err) {
+    toast((err as Error).message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), true)
+  }
 }
 
 export function useSettings(): [Settings | undefined, (s: Settings) => Promise<void>, () => void] {
@@ -46,6 +64,7 @@ export interface Ctx {
   templates: TemplateInfo[]
   scenarios: ScenarioInfo[]
   keys?: Keys
+  update?: UpdateState
   reloadKeys: () => void
   toast: (msg: string, err?: boolean) => void
 }

@@ -63,6 +63,13 @@ Les installeurs prêts à tester sont publiés dans les **Releases** du dépôt 
 `AutoBuild-Setup-x.y.z.exe` (Windows), `AutoBuild-x.y.z-arm64.dmg` (Mac Apple Silicon), `AutoBuild-x.y.z-x64.dmg`
 (Mac Intel). Guide d'installation et de test : [docs/notes-version.md](docs/notes-version.md).
 
+**Mises à jour** : à partir de la 0.4.1, l'application cherche une nouvelle release au démarrage puis toutes les
+4 heures, la télécharge en arrière-plan et propose *Installer et redémarrer* (menu, palette ⌘K, Paramètres › À propos).
+Une release n'est proposée que si sa version (`package.json`) est plus récente : **augmentez la version avant chaque
+publication**. Sur Mac, l'archive `AutoBuild-x.y.z-<arch>-mac.zip` sert à la mise à jour (sans certificat Apple, le
+mécanisme standard de macOS refuse d'installer : AutoBuild remplace lui-même l'application) ; sur Windows,
+l'installeur est relancé en mode silencieux. Voir `src/main/updater.ts`.
+
 Pour en produire de nouveaux : onglet **Actions** → « Tests et installeurs » → *Run workflow* (ou pousser un tag `v*`).
 En local : `npm run dist:mac` (sur un Mac) ou `npm run dist:win` (sur un PC Windows).
 

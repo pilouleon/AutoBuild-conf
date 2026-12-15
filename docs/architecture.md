@@ -123,6 +123,20 @@ commercial. Les **instantanés** (copies de `src/` et `public/`) remplacent git,
   rendez-vous ; chacune peut être restaurée (pendant l'appel : « Version sûre » ; après : onglet Maquette).
 - Durée maximale par étape (4 min par défaut, réglable).
 
+## Mises à jour
+
+`src/main/updater.ts` (choix de la version : `src/shared/update.ts`, testé). Recherche dans les releases GitHub du
+dépôt (API publique) au démarrage puis toutes les 4 heures ; téléchargement en arrière-plan dans
+`<données>/mises-a-jour`, taille et SHA-256 vérifiés ; installation au clic, jamais pendant un rendez-vous.
+
+- **Windows** : l'installeur NSIS est lancé avec `/S --updated --force-run` (silencieux, même dossier, relance).
+- **Mac** : sans certificat Apple, Squirrel (electron-updater) refuse d'installer. Le `.zip` est décompressé
+  (`ditto`), puis un script attend la fermeture d'AutoBuild, remplace le `.app` (l'ancien est remis en place en cas
+  d'échec) et le relance. Si l'application ne peut pas se remplacer (lancée depuis le `.dmg`, isolée par macOS,
+  dossier en lecture seule), la page de la release s'ouvre pour une installation manuelle.
+- Tester en développement : `AUTOBUILD_UPDATE_URL=<json au format de l'API releases>` (active la recherche hors
+  application packagée) et `AUTOBUILD_UPDATE_PLATFORM=win32|darwin` (simule un système).
+
 ## 6. Fenêtres
 
 - **Principale** : aujourd'hui, agenda (fiches avant / après l'appel), prospects, bibliothèque, paramètres. Elle **se cache au lancement** du

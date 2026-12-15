@@ -74,6 +74,7 @@ jobs:
           name: AutoBuild-${{ matrix.nom }}
           path: |
             release/*.dmg
+            release/*-mac.zip
             release/*.exe
           if-no-files-found: error
 

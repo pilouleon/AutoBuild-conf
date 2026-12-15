@@ -3,7 +3,7 @@ import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'r
 import { createRoot } from 'react-dom/client'
 import type { Rdv } from '@shared/types'
 import { liveAudio } from './audio/live'
-import { AppContext, type Ctx, type Keys, isLive, prospectOf, useAppData, useOnce, useSessionState, useSettings } from './lib/data'
+import { AppContext, type Ctx, type Keys, isLive, prospectOf, useAppData, useOnce, useSessionState, useSettings, useUpdate } from './lib/data'
 import { dateCourte } from './lib/format'
 import { type Route, go, useRoute } from './lib/router'
 import { Accueil } from './pages/Accueil'
@@ -27,6 +27,7 @@ function App() {
   const [templates] = useOnce(() => window.autobuild.listTemplates())
   const [scenarios] = useOnce(() => window.autobuild.listScenarios())
   const [keys, reloadKeys] = useOnce<Keys>(() => window.autobuild.getKeysStatus())
+  const update = useUpdate()
   const route = useRoute()
   const [form, setForm] = useState<RdvFormInit | null>(null)
   const [lancement, setLancement] = useState<string | null>(null)
@@ -53,8 +54,8 @@ function App() {
   }, [settings?.claude.mode])
 
   const ctx = useMemo<Ctx | null>(
-    () => (live && data && settings ? { live, data, settings, saveSettings, templates: templates ?? [], scenarios: scenarios ?? [], keys, reloadKeys, toast: showToast } : null),
-    [live, data, settings, templates, scenarios, keys]
+    () => (live && data && settings ? { live, data, settings, saveSettings, templates: templates ?? [], scenarios: scenarios ?? [], keys, update, reloadKeys, toast: showToast } : null),
+    [live, data, settings, templates, scenarios, keys, update]
   )
   if (!ctx) return null
 

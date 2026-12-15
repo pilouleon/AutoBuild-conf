@@ -5,7 +5,7 @@ import { FIELDS, GROUPS } from '@shared/brief/schema'
 import type { Settings } from '@shared/types'
 import { listInputDevices } from '../audio/capture'
 import { type LiveAudioState, liveAudio } from '../audio/live'
-import { isLive, useApp } from '../lib/data'
+import { installUpdate, isLive, useApp } from '../lib/data'
 import { href } from '../lib/router'
 import { Page } from '../shell/Shell'
 import { Icon } from '../ui/icons'
@@ -764,12 +764,78 @@ function Demo({ onDemo }: { onDemo: (scenarioId?: string) => void }) {
 }
 
 function Apropos() {
+  const { update, live, toast } = useApp()
+  const [busy, setBusy] = useState(false)
+  const etat = update?.etat
+  const quand = update?.verifieLe ? new Date(update.verifieLe).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : undefined
+  const statut =
+    etat === 'indisponible'
+      ? 'Version de développement : pas de mise à jour automatique.'
+      : etat === 'recherche'
+        ? 'Recherche d’une nouvelle version…'
+        : etat === 'telechargement'
+          ? `Téléchargement de la version ${update?.version}… ${update?.progression ?? 0} %`
+          : etat === 'prete'
+            ? `La version ${update?.version} est téléchargée et prête à être installée.`
+            : etat === 'installation'
+              ? 'Installation : AutoBuild va se fermer puis redémarrer.'
+              : etat === 'erreur'
+                ? `Dernière recherche en échec : ${update?.erreur}`
+                : etat === 'a-jour'
+                  ? `AutoBuild est à jour${quand ? ` (vérifié le ${quand})` : ''}.`
+                  : 'Recherche automatique au démarrage, puis toutes les 4 heures.'
   return (
     <>
       <Head titre="À propos" texte="AutoBuild construit, pendant le rendez-vous en visio, une maquette aux couleurs du prospect." />
+      <Card
+        title="Mises à jour"
+        action={
+          etat === 'prete' || etat === 'installation' ? (
+            <button className="btn primary sm" disabled={etat === 'installation' || isLive(live)} onClick={() => void installUpdate(toast)}>
+              {etat === 'installation' ? 'Installation…' : 'Installer et redémarrer'}
+            </button>
+          ) : (
+            <button
+              className="btn sm"
+              disabled={busy || etat === 'indisponible' || etat === 'recherche' || etat === 'telechargement'}
+              onClick={async () => {
+                setBusy(true)
+                const r = await window.autobuild.checkUpdate()
+                setBusy(false)
+                if (r.etat === 'a-jour') toast('AutoBuild est à jour.')
+              }}
+            >
+              Rechercher maintenant
+            </button>
+          )
+        }
+      >
+        <div className="stack" style={{ padding: 20, gap: 10 }}>
+          <p className="small" style={{ color: etat === 'erreur' ? 'var(--err)' : 'var(--ink-2)' }}>
+            {statut}
+          </p>
+          {etat === 'telechargement' && (
+            <div className="progress">
+              <div style={{ width: `${update?.progression ?? 0}%` }} />
+            </div>
+          )}
+          {(etat === 'prete' || etat === 'telechargement') && update?.notes && (
+            <div style={{ padding: '12px 14px', border: '1px solid var(--line-2)', borderRadius: 8, background: 'var(--soft)' }}>
+              <p className="xs muted strong">Nouveautés de la version {update.version}</p>
+              <pre style={{ margin: '6px 0 0', whiteSpace: 'pre-wrap', font: 'inherit', fontSize: 13, lineHeight: 1.55, color: 'var(--ink-2)', maxHeight: 260, overflow: 'auto' }}>{update.notes.replace(/\*/g, '')}</pre>
+            </div>
+          )}
+          {update?.url && (etat === 'prete' || etat === 'erreur') && (
+            <button className="link" style={{ alignSelf: 'flex-start' }} onClick={() => void window.autobuild.openExternal(update.url!)}>
+              Voir la version sur GitHub
+            </button>
+          )}
+          <p className="hint">La nouvelle version se télécharge en arrière-plan ; elle s’installe quand vous le décidez, jamais pendant un rendez-vous. Vos rendez-vous et réglages sont conservés.</p>
+        </div>
+      </Card>
       <Card>
         <div className="rowlink">
-          <span style={{ flex: 1 }}>Version</span>
+          <span style={{ flex: 1 }}>Version installée</span>
           <b className="tabular">{__APP_VERSION__}</b>
         </div>
         <div className="rowlink">

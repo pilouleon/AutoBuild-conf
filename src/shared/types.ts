@@ -301,3 +301,20 @@ export interface TemplateInfo {
   couleur?: string
   pages: TemplatePage[]
 }
+
+/** Mise à jour de l'application (releases GitHub). */
+export interface UpdateState {
+  /** indisponible : version de développement ou système non pris en charge. */
+  etat: 'indisponible' | 'inactif' | 'recherche' | 'a-jour' | 'telechargement' | 'prete' | 'installation' | 'erreur'
+  versionActuelle: string
+  /** Version trouvée (en téléchargement ou prête). */
+  version?: string
+  /** Avancement du téléchargement, de 0 à 100. */
+  progression?: number
+  /** Nouveautés de la version (extraites des notes de version). */
+  notes?: string
+  /** Page de la release sur GitHub. */
+  url?: string
+  erreur?: string
+  verifieLe?: number
+}

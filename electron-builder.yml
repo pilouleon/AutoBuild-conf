@@ -21,7 +21,9 @@ extraResources:
   - from: scenarios
     to: scenarios
 mac:
-  target: dmg
+  # .dmg : première installation ; .zip : mises à jour automatiques (voir src/main/updater.ts).
+  target: [dmg, zip]
+  artifactName: AutoBuild-${version}-${arch}-mac.${ext}
   category: public.app-category.business
   # Signature « ad hoc » (sans certificat Apple) : indispensable pour lancer l'app sur Mac Apple Silicon.
   identity: '-'

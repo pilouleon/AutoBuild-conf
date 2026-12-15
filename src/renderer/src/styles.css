@@ -300,3 +300,6 @@ mark { background: #dcfce7; color: #14532d; padding: 0 2px; border-radius: 3px; 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: #d4d4d4; border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
 ::-webkit-scrollbar-thumb:hover { background-color: #a3a3a3; }
+/* Mise à jour prête : carte du menu. */
+.update-card { margin: 0 10px 8px; }
+.update-card .meta .link { font-size: 12px; }

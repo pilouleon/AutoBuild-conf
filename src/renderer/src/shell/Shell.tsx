@@ -2,7 +2,7 @@
 // en-tête (fil d'Ariane, palette ⌘K, nouveau RDV), raccourcis clavier, bandeau du RDV en cours.
 import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { progress } from '@shared/brief/schema'
-import { isLive, nextRdv, past, prospectOf, upcoming, useApp } from '../lib/data'
+import { installUpdate, isLive, nextRdv, past, prospectOf, upcoming, useApp } from '../lib/data'
 import { dateCourte, duree, heure, initiales, jour, relatif, typeLabel } from '../lib/format'
 import { type Route, go, href } from '../lib/router'
 import { Icon } from '../ui/icons'
@@ -35,7 +35,7 @@ export function kbd(keys: string): string {
 }
 
 export function Sidebar({ route, onStart, onDemo }: { route: Route; onStart: (rdvId: string) => void; onDemo: () => void }) {
-  const { data, live, settings, keys } = useApp()
+  const { data, live, settings, keys, update, toast } = useApp()
   const active = section(route)
   const next = nextRdv(data)
   const avenir = upcoming(data)
@@ -104,6 +104,23 @@ export function Sidebar({ route, onStart, onDemo }: { route: Route; onStart: (rd
         </div>
       )}
       <div className="spacer" />
+      {update && (update.etat === 'prete' || update.etat === 'installation') && (
+        <div className="next-card update-card" role="status">
+          <span className="row" style={{ gap: 8, fontSize: 13, fontWeight: 600 }}>
+            <Icon name="download" size={15} />
+            Mise à jour disponible
+          </span>
+          <span className="meta">
+            AutoBuild {update.version} est prête.{' '}
+            <a className="link" href={href({ page: 'parametres', section: 'apropos' })}>
+              Nouveautés
+            </a>
+          </span>
+          <button className="btn primary sm" style={{ marginTop: 4 }} disabled={update.etat === 'installation' || isLive(live)} title={isLive(live) ? 'Après le rendez-vous en cours' : undefined} onClick={() => void installUpdate(toast)}>
+            {update.etat === 'installation' ? 'Installation…' : 'Installer et redémarrer'}
+          </button>
+        </div>
+      )}
       <div className="sb-bottom">
         <button className="nav-item" onClick={onDemo} disabled={isLive(live)}>
           <Icon name="play" />
@@ -208,7 +225,7 @@ function norm(s: string): string {
 
 /** Palette ⌘K : actions, puis recherche dans les prospects, rendez-vous, templates et paramètres. */
 function Palette({ onClose, actions }: { onClose: () => void; actions: Actions }) {
-  const { data, templates, live } = useApp()
+  const { data, templates, live, update, toast } = useApp()
   const [q, setQ] = useState('')
   const [sel, setSel] = useState(0)
   const input = useRef<HTMLInputElement>(null)
@@ -220,6 +237,7 @@ function Palette({ onClose, actions }: { onClose: () => void; actions: Actions }
     const out: Hit[] = []
     const next = nextRdv(data)
     const dernier = past(data).find((r) => r.maquette?.workspace)
+    if (update?.etat === 'prete' && !isLive(live)) out.push({ label: `Installer la mise à jour ${update.version}`, detail: 'AutoBuild se ferme, s’installe et redémarre', run: () => void installUpdate(toast), icon: 'download', groupe: 'Actions' })
     if (next && !isLive(live)) out.push({ label: `Démarrer l’écoute · ${prospectOf(data, next)?.nom ?? next.titre}`, detail: `${jour(next.debut)} ${heure(next.debut)}`, run: () => actions.start(next.id), icon: 'mic', groupe: 'Actions' })
     out.push({ label: 'Nouveau rendez-vous', detail: 'Planifier et préparer un appel', run: actions.newRdv, icon: 'plus', groupe: 'Actions', kbd: kbd('N') })
     if (dernier) out.push({ label: 'Présenter la dernière maquette', detail: prospectOf(data, dernier)?.nom ?? '', run: () => void window.autobuild.presentMaquette(dernier.id), icon: 'present', groupe: 'Actions' })
@@ -233,7 +251,7 @@ function Palette({ onClose, actions }: { onClose: () => void; actions: Actions }
     for (const t of templates) out.push({ label: t.name, detail: 'Template', to: { page: 'template', id: t.id }, icon: 'layers', groupe: 'Bibliothèque' })
     for (const g of PARAM_GROUPS) for (const [s, l] of g.items) out.push({ label: l, detail: `Paramètres · ${g.titre}`, to: { page: 'parametres', section: s }, icon: 'settings', groupe: 'Paramètres' })
     return out
-  }, [data, templates, live, actions])
+  }, [data, templates, live, actions, update])
   const hits = q.trim() ? all.filter((h) => norm(`${h.label} ${h.detail}`).includes(norm(q.trim()))).slice(0, 14) : all.filter((h) => h.groupe === 'Actions' || h.groupe === 'Rendez-vous').slice(0, 9)
   const open = (h?: Hit) => {
     if (!h) return
