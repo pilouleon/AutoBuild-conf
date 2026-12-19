@@ -2,7 +2,7 @@
 // Après l'appel (comptes rendus) ; Application (raccourcis, données, diagnostic, mode démo, agenda, guide, à propos).
 import { useEffect, useState } from 'react'
 import { FIELDS, GROUPS } from '@shared/brief/schema'
-import type { Settings } from '@shared/types'
+import type { RediffusionInfo, Settings } from '@shared/types'
 import { listInputDevices } from '../audio/capture'
 import { type LiveAudioState, liveAudio } from '../audio/live'
 import { installUpdate, isLive, useApp } from '../lib/data'
@@ -13,6 +13,8 @@ import { Card, Meter, cx } from '../ui/kit'
 import { PARAM_GROUPS, sectionId } from '../shell/sections'
 import { kbd, mac as isMac } from '../shell/Shell'
 import { Aide } from './Aide'
+import { ConnecteurClaude } from './ConnecteurClaude'
+import { descRediffusion } from './Lancement'
 
 export { sectionLabel } from '../shell/sections'
 
@@ -49,6 +51,12 @@ export function Reglages({ section: brut, onDemo }: { section?: string; onDemo: 
           {section === 'profil' && <Profil s={s} setS={setS} />}
           {section === 'agence' && <Agence s={s} setS={setS} />}
           {section === 'ia' && <Ia s={s} setS={setS} />}
+          {section === 'claude-code' && (
+            <>
+              <Head titre="Connecter Claude Code" texte="Utilisez votre abonnement Claude : installez Claude Code, connectez-vous, vérifiez. Trois étapes, environ 3 minutes." />
+              <ConnecteurClaude />
+            </>
+          )}
           {section === 'son' && <Son s={s} setS={setS} />}
           {section === 'widget' && <Widget s={s} setS={setS} />}
           {section === 'brief' && <BriefReglages s={s} setS={setS} />}
@@ -463,6 +471,16 @@ export function Ia({ s, setS }: P) {
               </button>
             </div>
           ) : (
+            <div className="row" style={{ gap: 10, padding: '10px 12px', borderRadius: 10, background: 'var(--soft)' }}>
+              <span className="small" style={{ flex: 1 }}>
+                Pas encore installé ou pas connecté ? L’assistant ouvre le terminal pour vous et vérifie la connexion.
+              </span>
+              <a className="btn sm primary" href={href({ page: 'parametres', section: 'claude-code' })}>
+                <Icon name="plug" size={15} /> Connecter Claude Code
+              </a>
+            </div>
+          )}
+          {s.claude.mode === 'claude-code' && (
             <label className="field">
               Chemin de « claude » (facultatif)
               <input className="input" value={s.claude.cliPath} onChange={(e) => setS({ ...s, claude: { ...s.claude, cliPath: e.target.value } })} placeholder="Détection automatique" />
@@ -741,24 +759,62 @@ export function Diagnostic({ s }: { s: Settings }) {
 }
 
 function Demo({ onDemo }: { onDemo: (scenarioId?: string) => void }) {
-  const { scenarios, live } = useApp()
+  const { scenarios, live, keys, settings, toast } = useApp()
+  const [recs, setRecs] = useState<RediffusionInfo[]>([])
+  const reload = () => void window.autobuild.listRediffusions().then(setRecs)
+  useEffect(reload, [live.phase])
+  const claudeOk = !!keys?.claude && settings.generation.agentEnabled
   return (
     <>
-      <Head titre="Mode démo" texte="Un faux rendez-vous rejoué de ×1 à ×20, sans clé API ni micro : pour découvrir AutoBuild ou le montrer à un collègue." />
+      <Head titre="Mode démo" texte="De faux rendez-vous en visio entre un commercial et un prospect, rejoués pour tester AutoBuild de bout en bout. Avec Claude Code connecté, Claude code vraiment la maquette pendant la conversation." />
+      {!claudeOk && (
+        <div className="row" style={{ gap: 10, padding: '12px 14px', borderRadius: 10, background: 'var(--warn-soft)', color: 'var(--warn)' }}>
+          <span className="small" style={{ flex: 1 }}>
+            {keys?.claude ? 'La génération de la maquette par Claude est désactivée : seuls l’aperçu sans IA et les rediffusions sont disponibles.' : 'Claude n’est pas connecté : seuls l’aperçu sans IA et les rediffusions sont disponibles.'}
+          </span>
+          <a className="btn sm" href={href({ page: 'parametres', section: keys?.claude ? 'maquette' : 'claude-code' })}>
+            {keys?.claude ? 'Activer' : 'Connecter Claude Code'}
+          </a>
+        </div>
+      )}
       <Card title="Scénarios">
-        {scenarios.map((sc) => (
-          <div key={sc.id} className="rowlink">
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <b style={{ display: 'block' }}>{sc.titre}</b>
-              <span className="small muted">{sc.description}</span>
-            </span>
-            <button className="btn sm" disabled={isLive(live)} onClick={() => onDemo(sc.id)}>
-              <Icon name="play" size={15} /> Lancer
-            </button>
-          </div>
-        ))}
+        {scenarios.map((sc) => {
+          const r = recs.filter((x) => x.scenarioId === sc.id)
+          return (
+            <div key={sc.id} className="rowlink" style={{ alignItems: 'flex-start' }}>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <b style={{ display: 'block' }}>{sc.titre}</b>
+                <span className="small muted">{sc.description}</span>
+                <span className="xs muted" style={{ display: 'block', marginTop: 4 }}>
+                  {Math.round(sc.dureeSec / 60)} min de conversation{sc.interlocuteurs?.length ? ` · avec ${sc.interlocuteurs.map((c) => `${c.nom} (${c.fonction ?? ''})`).join(', ')}` : ''}
+                </span>
+                {r.map((x) => (
+                  <span key={x.id} className="row xs" style={{ gap: 8, marginTop: 6 }}>
+                    <span className="badge wip">Rediffusion</span>
+                    <span className="muted">{descRediffusion(x)}</span>
+                    <button
+                      className="link"
+                      onClick={async () => {
+                        await window.autobuild.deleteRediffusion(x.id)
+                        reload()
+                        toast('Enregistrement supprimé.')
+                      }}
+                    >
+                      Supprimer
+                    </button>
+                  </span>
+                ))}
+              </span>
+              <button className="btn sm" disabled={isLive(live)} onClick={() => onDemo(sc.id)}>
+                <Icon name="play" size={15} /> Lancer
+              </button>
+            </div>
+          )
+        })}
       </Card>
-      <p className="hint">La vitesse se choisit au lancement. Avec Claude configuré, la maquette est codée sur mesure pendant la démonstration (vitesse ×1 ou ×5 conseillée).</p>
+      <p className="hint">
+        Au lancement : <b>Claude code en direct</b> (temps réel ×1, la démo est enregistrée), <b>Rediffusion</b> d’une démo déjà codée (×1 à ×20, sans appel à l’IA) ou <b>Aperçu sans IA</b>. Les 3 derniers enregistrements de chaque scénario sont gardés.
+      </p>
     </>
   )
 }

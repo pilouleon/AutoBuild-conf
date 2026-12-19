@@ -1,0 +1,10 @@
+:root { --primary-color: #1F6FB2; --secondary-color: #E07A5F; --ink: #1B2A3A; --light: #F4F7FA; }
+body { margin: 0; font-family: 'Nunito', Arial, sans-serif; color: var(--ink); background: #fff; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 18px 48px; background: #fff; border-bottom: 1px solid #e8edf2; }
+nav a { margin-left: 24px; color: var(--ink); text-decoration: none; font-weight: 600; }
+nav a:hover { color: var(--primary-color); }
+.hero { background: var(--primary-color); color: #fff; padding: 96px 48px; }
+.btn-primary { background: var(--secondary-color); color: #fff; padding: 12px 24px; border-radius: 24px; border: 0; font-weight: 700; }
+.services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 64px 48px; background: var(--light); }
+.card h3 { color: var(--primary-color); }
+footer { background: var(--ink); color: #cdd7e1; padding: 32px 48px; }

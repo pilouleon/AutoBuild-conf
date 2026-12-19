@@ -1,5 +1,5 @@
 // Test de bout en bout de l'application Electron (rendez-vous de démonstration, sans clé API), avec captures d'écran.
-// Parcours : premier lancement → démonstration → widget pendant l'appel → interface en cours → fin → présentation →
+// Parcours : premier lancement → démonstration (aperçu sans IA) → vue en direct → widget → fin → présentation →
 // fiche après l'appel (synthèse, brief, transcription, maquette, compte rendu) → tous les écrans de navigation.
 // Usage : npm run build && xvfb-run -a node scripts/e2e-electron.cjs [dossier-captures]
 const { _electron } = require('playwright')
@@ -45,8 +45,12 @@ const shot = async (page, name) => {
   await wait(400)
   await shot(win, 'bienvenue')
 
-  // 2. Démonstration : création du RDV, préparation, fenêtre de lancement.
-  await win.click('text=Lancer la démonstration')
+  // 2. Démonstration : liste des scénarios, création du RDV, préparation, fenêtre de lancement (aperçu sans IA).
+  await win.click('text=Choisir une démonstration')
+  await win.waitForSelector('.rowlink:has-text("Ternovia")')
+  await wait(400)
+  await shot(win, 'demo-scenarios')
+  await win.click('.rowlink:has-text("Ternovia") button:has-text("Lancer")')
   const launch = win.locator('.modal-foot button.rec')
   await win.waitForFunction(() => {
     const b = document.querySelector('.modal-foot button.rec')
@@ -57,32 +61,32 @@ const shot = async (page, name) => {
   await shot(win, 'lancement-demo')
   await launch.click()
 
-  // 3. Pendant l'appel : le widget remplace l'interface.
+  // 3. Pendant la démo : conversation, journal et maquette côte à côte dans la fenêtre principale.
+  await win.waitForSelector('.demo-live', { timeout: 30_000 })
+  await wait(7000)
+  await shot(win, 'demo-en-cours')
+
+  // 4. Le widget affiché par-dessus la visio pendant un vrai rendez-vous.
+  await win.click('.demo-head button:has-text("Widget")')
   const widget = await findWindow((w) => w.url().includes('widget.html'))
   await widget.waitForSelector('.panel')
-  await wait(9000)
+  await wait(1500)
   await shot(widget, 'widget-pendant')
   await widget.click('button[aria-label="Réduire en pastille"]')
   await wait(800)
   await shot(widget, 'widget-reduit')
   await widget.click('button[aria-label="Déplier la checklist"]')
   await wait(800)
-
-  // 4. Retour à l'interface pendant l'appel (bandeau rouge).
   await widget.click('button[aria-label="Revenir à l’interface AutoBuild"]')
   await win.waitForSelector('.live-banner')
-  await wait(600)
-  await shot(win, 'interface-en-cours')
 
-  // 5. Fin de la conversation rejouée, puis « Terminer ».
-  await wait(17000)
-  await shot(widget, 'widget-fin-de-conversation')
-  await widget.click('button:has-text("Terminer")')
-  await wait(400)
-  await shot(widget, 'widget-terminer')
-  await widget.click('text=Terminer et montrer la maquette')
+  // 5. Fin de la conversation rejouée : la démo se termine seule.
+  await win.waitForSelector('button:has-text("Voir la fiche du rendez-vous")', { timeout: 120_000 })
+  await wait(800)
+  await shot(win, 'demo-terminee')
 
   // 6. Présentation de la maquette en plein écran.
+  await win.click('.demo-head button:has-text("Plein écran")')
   const presentation = await findWindow((w) => w.url().startsWith('http://127.0.0.1'), 180_000)
   await presentation.waitForLoadState()
   await wait(2500)
@@ -90,6 +94,7 @@ const shot = async (page, name) => {
   await wait(1500)
   await shot(presentation, 'presentation-maquette')
   await presentation.close().catch(() => {})
+  await win.click('button:has-text("Voir la fiche du rendez-vous")')
 
   // 7. Rendez-vous passé.
   await win.waitForSelector('text=Le besoin en bref', { timeout: 60_000 })

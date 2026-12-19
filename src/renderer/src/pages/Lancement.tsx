@@ -1,6 +1,7 @@
 // Démarrer un rendez-vous : visio, micro et son de la visio testés en direct, accord du prospect.
 // À la validation, l'interface se retire et seul le widget reste, par-dessus la visio.
 import { useEffect, useState } from 'react'
+import type { DemoMode, RediffusionInfo } from '@shared/types'
 import { prospectOf, useApp } from '../lib/data'
 import { heure, jour } from '../lib/format'
 import { href } from '../lib/router'
@@ -9,14 +10,32 @@ import { Icon } from '../ui/icons'
 import { Meter, Modal, cx } from '../ui/kit'
 
 export function Lancement({ rdvId, onClose }: { rdvId: string; onClose: () => void }) {
-  const { data, live, settings, toast } = useApp()
+  const { data, live, settings, toast, keys, scenarios } = useApp()
   const rdv = data.rdvs.find((r) => r.id === rdvId)
   const p = rdv && prospectOf(data, rdv)
   const demo = !!rdv?.scenarioId
   const [audio, setAudio] = useState<LiveAudioState>(liveAudio.state)
   const [consent, setConsent] = useState(false)
   const [speed, setSpeed] = useState(10)
-  const [briefRejoue, setBriefRejoue] = useState(true)
+  const [mode, setMode] = useState<DemoMode>()
+  const [recs, setRecs] = useState<RediffusionInfo[]>([])
+  const [recId, setRecId] = useState<string>()
+  const scenario = scenarios.find((x) => x.id === rdv?.scenarioId)
+  const claudeOk = !!keys?.claude && settings.generation.agentEnabled
+  // Démo : enregistrements disponibles et mode proposé par défaut.
+  useEffect(() => {
+    if (!rdv?.scenarioId) return
+    void window.autobuild.listRediffusions(rdv.scenarioId).then((list) => {
+      setRecs(list)
+      setRecId(list[0]?.id)
+      setMode((m) => m ?? (list.length ? 'rediffusion' : claudeOk ? 'direct' : 'apercu'))
+      if (list.length) setSpeed(5)
+    })
+  }, [rdv?.scenarioId])
+  const choisir = (m: DemoMode) => {
+    setMode(m)
+    setSpeed(m === 'direct' ? 1 : m === 'rediffusion' ? 5 : 10)
+  }
   const [opening, setOpening] = useState(true)
   const [error, setError] = useState<string>()
   const [starting, setStarting] = useState(false)
@@ -56,8 +75,7 @@ export function Lancement({ rdvId, onClose }: { rdvId: string; onClose: () => vo
     setStarting(true)
     try {
       if (demo) {
-        await window.autobuild.setSpeed(speed)
-        await window.autobuild.setBriefMode(briefRejoue)
+        await window.autobuild.setDemoOptions(mode ?? 'apercu', mode === 'direct' ? 1 : speed, mode === 'rediffusion' ? recId : undefined)
       } else {
         await window.autobuild.setConsent(true)
         liveAudio.send()
@@ -72,7 +90,8 @@ export function Lancement({ rdvId, onClose }: { rdvId: string; onClose: () => vo
 
   if (!rdv) return null
   const ready = !opening && !error && live.rdvId === rdvId && live.phase === 'pret'
-  const canStart = ready && (demo || consent) && !starting
+  const canStart = ready && (demo ? !!mode && (mode !== 'direct' || claudeOk) && (mode !== 'rediffusion' || !!recId) : consent) && !starting
+  const minutes = scenario ? Math.round(scenario.dureeSec / 60) : 9
 
   return (
     <Modal
@@ -87,8 +106,16 @@ export function Lancement({ rdvId, onClose }: { rdvId: string; onClose: () => vo
               <span style={{ width: 12, height: 18, borderRadius: 3, background: '#4ade80', opacity: 0.85 }} />
             </span>
             <p className="small" style={{ color: 'var(--ink-2)' }}>
+              {demo ? (
+                <>
+                  Vous restez dans AutoBuild : la <b>conversation</b>, le <b>journal de Claude</b> et la <b>maquette</b> s’affichent côte à côte. La démo se termine d’elle-même à la fin.
+                </>
+              ) : (
+                <>
               AutoBuild passe en arrière-plan. Seule la <b>checklist</b> reste affichée, en petit, par-dessus votre visio. Elle n’apparaît pas si vous partagez votre écran.{' '}
               <span className="muted">Raccourci {window.autobuild.platform === 'darwin' ? '⌥ ⌘ C' : 'Ctrl Alt C'} pour revenir à l’interface.</span>
+                </>
+              )}
             </p>
           </div>
           <button className="btn rec lg" disabled={!canStart} onClick={() => void start()}>
@@ -117,34 +144,73 @@ export function Lancement({ rdvId, onClose }: { rdvId: string; onClose: () => vo
       )}
       {demo ? (
         <ol className="stack" style={{ gap: 16 }}>
-          <Etape icon="play" titre="Conversation rejouée" detail="Un faux premier rendez-vous (9 min) est rejoué : pas de micro, pas de visio." />
+          <Etape
+            icon="play"
+            titre="Conversation rejouée"
+            detail={`${scenario?.titre ?? 'Faux premier rendez-vous'} · ${minutes} min · ${(scenario?.interlocuteurs ?? []).map((c) => c.nom).join(', ') || 'pas de micro, pas de visio'}`}
+          />
           <li className="stack" style={{ gap: 8 }}>
-            <b>Vitesse</b>
-            <div className="seg" role="group" aria-label="Vitesse">
-              {[1, 5, 10, 20].map((s) => (
-                <button key={s} className={cx(speed === s && 'on')} onClick={() => setSpeed(s)}>
-                  ×{s}
-                  {s === 1 ? ' (temps réel)' : ''}
-                </button>
-              ))}
-            </div>
+            <b>Mode</b>
+            <label className={cx('radio-card', mode === 'direct' && 'on')} style={{ opacity: claudeOk ? 1 : 0.6 }}>
+              <input type="radio" checked={mode === 'direct'} disabled={!claudeOk} onChange={() => choisir('direct')} />
+              <span style={{ flex: 1 }}>
+                <span className="row" style={{ gap: 8 }}>
+                  <b>Claude code en direct</b>
+                  <span className="badge rec">Temps réel ×1</span>
+                </span>
+                <span className="small muted" style={{ display: 'block' }}>
+                  La conversation se déroule en temps réel ({minutes} min). Claude remplit vraiment le brief et code la maquette : vous suivez la conversation, son journal et la maquette en direct. La démo est enregistrée pour la rediffusion.
+                </span>
+                {!claudeOk && (
+                  <a className="link small" href={href({ page: 'parametres', section: keys?.claude ? 'maquette' : 'claude-code' })} onClick={() => void cancel()}>
+                    {keys?.claude ? 'Activez la génération par Claude (Paramètres › Maquette)' : 'Connectez Claude Code d’abord'}
+                  </a>
+                )}
+              </span>
+            </label>
+            <label className={cx('radio-card', mode === 'rediffusion' && 'on')} style={{ opacity: recs.length ? 1 : 0.6 }}>
+              <input type="radio" checked={mode === 'rediffusion'} disabled={!recs.length} onChange={() => choisir('rediffusion')} />
+              <span style={{ flex: 1 }}>
+                <span className="row" style={{ gap: 8 }}>
+                  <b>Rediffusion</b>
+                  <span className="badge">×1 à ×20</span>
+                </span>
+                <span className="small muted" style={{ display: 'block' }}>
+                  {recs.length ? 'Rejoue une démo en direct déjà codée par Claude : conversation, journal et versions de la maquette, sans nouvel appel à l’IA.' : 'Disponible après une première démo en direct avec Claude.'}
+                </span>
+                {recs.length > 0 && (
+                  <select className="input" style={{ marginTop: 8, height: 32 }} value={recId} onChange={(e) => setRecId(e.target.value)} disabled={mode !== 'rediffusion'}>
+                    {recs.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {descRediffusion(r)}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </span>
+            </label>
+            <label className={cx('radio-card', mode === 'apercu' && 'on')}>
+              <input type="radio" checked={mode === 'apercu'} onChange={() => choisir('apercu')} />
+              <span>
+                <b style={{ display: 'block' }}>Aperçu sans IA</b>
+                <span className="small muted">Brief rejoué tel qu’une IA l’aurait rempli, maquette de base sans Claude. Pour découvrir l’interface en 1 ou 2 minutes.</span>
+              </span>
+            </label>
           </li>
           <li className="stack" style={{ gap: 8 }}>
-            <b>Brief</b>
-            <label className={cx('radio-card', briefRejoue && 'on')}>
-              <input type="radio" checked={briefRejoue} onChange={() => setBriefRejoue(true)} />
-              <span>
-                <b style={{ display: 'block' }}>Rejoué (sans IA)</b>
-                <span className="small muted">Instantané : le brief tel qu’une IA l’aurait rempli.</span>
-              </span>
-            </label>
-            <label className={cx('radio-card', !briefRejoue && 'on')}>
-              <input type="radio" checked={!briefRejoue} onChange={() => setBriefRejoue(false)} />
-              <span>
-                <b style={{ display: 'block' }}>Rempli par l’IA</b>
-                <span className="small muted">Utilise Claude ou Gemini configuré dans les réglages, comme en vrai.</span>
-              </span>
-            </label>
+            <b>Vitesse</b>
+            {mode === 'direct' ? (
+              <p className="small muted">×1 imposé : Claude code pendant que la conversation se déroule, comme pendant un vrai rendez-vous.</p>
+            ) : (
+              <div className="seg" role="group" aria-label="Vitesse">
+                {(mode === 'rediffusion' ? [1, 3, 5, 10, 20] : [1, 5, 10, 20]).map((v) => (
+                  <button key={v} className={cx(speed === v && 'on')} onClick={() => setSpeed(v)}>
+                    ×{v}
+                    {v === 1 ? ' (temps réel)' : ''}
+                  </button>
+                ))}
+              </div>
+            )}
           </li>
         </ol>
       ) : (
@@ -226,4 +292,11 @@ function Niveau({ level, ok, okText, waitText }: { level: number; ok: boolean; o
       </span>
     </span>
   )
+}
+
+/** « 19 déc., 14:32 · 14 min · 3 étapes de Claude · brief 82 % » */
+export function descRediffusion(r: RediffusionInfo): string {
+  const quand = new Date(r.creeLe).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  const min = Math.max(1, Math.round(r.dureeMs / 60_000))
+  return `${quand} · ${min} min · ${r.etapesIa} étape${r.etapesIa > 1 ? 's' : ''} de Claude · brief ${r.pctBrief} %${r.templateName ? ` · ${r.templateName}` : ''}`
 }

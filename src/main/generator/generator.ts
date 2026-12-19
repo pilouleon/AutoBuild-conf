@@ -7,7 +7,7 @@
 //  3. Garde-fou : après chaque étape IA, la maquette est compilée ; si ça casse, retour à l'instantané précédent.
 //  4. Fin d'appel : étape de finition + vérification.
 
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import { briefStateForPrompt } from '@shared/brief/prompt'
 import type { Brief } from '@shared/brief/schema'
@@ -15,7 +15,7 @@ import { buildAppConfig, slugify } from '@shared/mockup/baseline'
 import type { AppConfig, MockupAgence, MockupBrand } from '@shared/mockup/types'
 import type { AgencySignature, Brand, GenerationState, GenerationStep, MaquetteVersion, Rdv, StepStatus } from '@shared/types'
 import type { ClaudeCli } from '../claude-code/cli'
-import { runAgent } from './agent'
+import { type AgentEvent, runAgent } from './agent'
 import { runNode } from './node-runner'
 import { PreviewServer } from './preview'
 import { type AgentStepKind, agentPrompt } from './prompts'
@@ -28,6 +28,8 @@ export interface GeneratorDeps {
   agentConfig: () => AgentConfig
   log: (msg: string, level?: 'info' | 'warn' | 'error' | 'success') => void
   onState: (s: GenerationState) => void
+  /** Journal en direct de ce que fait Claude (facultatif). */
+  journal?: (e: AgentEvent) => void
 }
 
 export interface AgentConfig {
@@ -94,8 +96,47 @@ export class Generator {
   /** Échecs consécutifs de l'IA : au-delà de 2, l'IA est coupée pour ce rendez-vous. */
   private agentFailures = 0
   private templateChoisi = 'auto'
+  /** Démo « aperçu » : l'IA de génération ne tourne pas, seule la maquette de base évolue. */
+  private agentAllowed = true
+  /** Rediffusion : la maquette suit l'enregistrement (ni IA, ni maquette de base). */
+  private replay = false
 
   constructor(private deps: GeneratorDeps) {}
+
+  private journal(e: AgentEvent): void {
+    this.deps.journal?.(e)
+  }
+
+  /** Mode de la démo en cours (à appeler après attach). */
+  setDemoMode(mode: { agent: boolean; replay: boolean }): void {
+    this.agentAllowed = mode.agent
+    this.replay = mode.replay
+    this.emit()
+  }
+
+  // ── Rediffusion ─────────────────────────────────────────────────
+  /** Copie les instantanés d'un enregistrement dans la maquette (pour les rejouer, puis revenir aux versions). */
+  importSnapshots(fromDir: string): void {
+    if (!this.ws || !existsSync(fromDir)) return
+    for (const id of readdirSync(fromDir)) cpSync(join(fromDir, id), join(this.ws.snapDir, id), { recursive: true })
+  }
+
+  /** Applique l'état de génération enregistré (étapes, versions, activité) ; la preview reste celle du direct. */
+  applyReplayState(g: GenerationState): void {
+    const previous = this.state.lastGoodCommit
+    this.state = { ...structuredClone(g), previewUrl: this.state.previewUrl, workspace: this.ws?.dir ?? this.state.workspace }
+    if (g.lastGoodCommit && g.lastGoodCommit !== previous) this.restoreSnapshot(g.lastGoodCommit)
+    this.deps.onState(structuredClone(this.state))
+  }
+
+  /** Affiche un instantané dans la preview (sans créer d'étape). */
+  restoreSnapshot(id: string): void {
+    try {
+      this.ws?.restore(id)
+    } catch (err) {
+      this.deps.log(`Rediffusion : version ${id} introuvable (${(err as Error).message})`, 'warn')
+    }
+  }
 
   /** Infos à enregistrer dans le rendez-vous. */
   info(): MaquetteInfo {
@@ -184,6 +225,8 @@ export class Generator {
 
   /** Rouvre une maquette préparée à l'avance (au lancement du rendez-vous). */
   attach(info: MaquetteInfo, ctx: AttachContext): void {
+    this.agentAllowed = true
+    this.replay = false
     if (!info.workspace || !existsSync(info.workspace)) throw new Error('Maquette préparée introuvable sur le disque.')
     const templates = this.deps.templates()
     const template = templates.find((t) => t.id === info.templateId) ?? selectTemplate(templates, ctx.brief.typeProjet, ctx.templateChoisi)
@@ -274,7 +317,7 @@ export class Generator {
 
   // ── 2. Pendant l'appel ─────────────────────────────────────────
   onBrief(brief: Brief, secteur?: string): void {
-    if (!this.ws || this.stopped) return
+    if (!this.ws || this.stopped || this.replay) return
     this.brief = brief
     if (secteur) this.secteur = secteur
     this.ws.writeJson('brief.json', brief)
@@ -283,6 +326,7 @@ export class Generator {
       if (this.writeBaseline()) {
         this.state.lastGoodCommit = this.ws.snapshot('base')
         this.deps.log('Maquette de base mise à jour avec les nouvelles infos du brief')
+        if (!this.agentAvailable()) this.journal({ type: 'version', texte: 'Maquette de base mise à jour avec les nouvelles infos du brief (sans IA)' })
         this.emit()
       }
     }
@@ -311,7 +355,7 @@ export class Generator {
 
   private agentAvailable(): boolean {
     const c = this.deps.agentConfig()
-    return c.enabled && (c.backend === 'api' ? !!c.apiKey : !!c.cli) && this.agentFailures < 2
+    return this.agentAllowed && !this.replay && c.enabled && (c.backend === 'api' ? !!c.apiKey : !!c.cli) && this.agentFailures < 2
   }
 
   private agentFailed(message: string): void {
@@ -373,6 +417,13 @@ export class Generator {
     const step = this.addStep(kind === 'structure' ? 'structure' : kind === 'donnees' ? 'donnees' : 'finition', labels[kind])
     this.state.status = 'en_cours'
     this.emit()
+    const intro: Record<AgentStepKind, string> = {
+      structure: this.agentSteps === 0 ? 'Claude commence la maquette sur mesure à partir du brief' : 'Claude intègre les nouvelles infos du brief dans la maquette',
+      donnees: 'Claude remplace les données d’exemple par des données réalistes du secteur',
+      finition: 'Fin du rendez-vous : Claude fait la finition de la maquette',
+      correction: 'Claude corrige la maquette'
+    }
+    this.journal({ type: 'etape', texte: intro[kind], detail: `Template « ${ws.template.name} » · ${cfg.backend === 'claude-code' ? 'Claude Code' : 'API Anthropic'} · ${cfg.model}` })
     this.agentSteps++
     this.abort = new AbortController()
     const minutes = kind === 'structure' && this.agentSteps === 1 ? cfg.maxMinutes : Math.max(2, Math.round(cfg.maxMinutes * 0.6))
@@ -381,24 +432,31 @@ export class Generator {
       this.state.activity = t
       this.emit()
     }
-    let res = await runAgent({ ...engine, effort: kind === 'finition' ? cfg.effort : cfg.effort === 'high' ? 'medium' : cfg.effort, cwd: ws.dir, prompt: agentPrompt(kind, ctx), timeoutMs: minutes * 60_000, onActivity, signal: this.abort.signal })
+    const onEvent = (e: AgentEvent) => this.journal(e)
+    let res = await runAgent({ ...engine, effort: kind === 'finition' ? cfg.effort : cfg.effort === 'high' ? 'medium' : cfg.effort, cwd: ws.dir, prompt: agentPrompt(kind, ctx), timeoutMs: minutes * 60_000, onActivity, onEvent, signal: this.abort.signal })
     if (this.stopped) return this.endStep(step, 'annule')
+    if (res.filesTouched.length) this.journal({ type: 'compilation', texte: `Vérification : compilation de la maquette (${res.filesTouched.length} fichier${res.filesTouched.length > 1 ? 's' : ''} modifié${res.filesTouched.length > 1 ? 's' : ''})…` })
     let check = await this.check()
     if (res.filesTouched.length && !check.ok) {
       this.deps.log(`Compilation en échec après l'étape IA, tentative de correction…`, 'warn')
-      res = await runAgent({ ...engine, effort: 'low', cwd: ws.dir, prompt: agentPrompt('correction', { ...ctx, checkErrors: check.output }), timeoutMs: 120_000, onActivity, signal: this.abort.signal })
+      this.journal({ type: 'erreur', texte: 'La maquette ne compile pas : Claude corrige', detail: check.output.slice(-1200) })
+      res = await runAgent({ ...engine, effort: 'low', cwd: ws.dir, prompt: agentPrompt('correction', { ...ctx, checkErrors: check.output }), timeoutMs: 120_000, onActivity, onEvent, signal: this.abort.signal })
       check = await this.check()
     }
     if (!check.ok) {
       ws.restore(before)
       this.endStep(step, 'echec', `Modifications annulées (compilation impossible). ${res.message}`.slice(0, 400))
       this.deps.log('Étape IA annulée : retour à la version précédente de la maquette.', 'warn')
+      this.journal({ type: 'erreur', texte: 'Compilation impossible : retour à la version précédente de la maquette', detail: check.output.slice(-1200) })
       this.agentFailed('compilation impossible')
     } else if (!res.ok && !res.filesTouched.length) {
       this.endStep(step, 'echec', res.message)
       this.deps.log(res.message, 'error')
+      this.journal({ type: 'erreur', texte: res.message })
       this.agentFailed(res.message)
     } else {
+      if (res.filesTouched.length) this.journal({ type: 'compilation', texte: 'La maquette compile' })
+      this.journal({ type: 'version', texte: `Nouvelle version de la maquette : ${labels[kind].replace(/^IA : /, '')}`, detail: `${res.message}${res.costUsd ? `\n(≈ ${res.costUsd.toFixed(2)} $)` : ''}`.slice(0, 900) })
       this.agentFailures = 0
       this.state.lastGoodCommit = ws.snapshot(`ok-${kind}`)
       this.addVersion(this.state.lastGoodCommit, labels[kind].replace(/^IA : /, ''))
@@ -424,7 +482,7 @@ export class Generator {
 
   // ── 3. Fin d'appel ─────────────────────────────────────────────
   async finalize(): Promise<void> {
-    if (!this.ws) return
+    if (!this.ws || this.replay) return
     if (this.pendingTimer) {
       clearTimeout(this.pendingTimer)
       this.pendingTimer = undefined

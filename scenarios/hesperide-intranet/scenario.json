@@ -1,0 +1,1116 @@
+{
+  "id": "hesperide-intranet",
+  "titre": "Hespéride — intranet des résidences seniors",
+  "description": "Faux R1 d'environ 9 minutes en visio : un groupe de 9 résidences seniors (640 salariés, beaucoup sans poste informatique) veut un intranet accessible sur mobile pour les notes de service, les protocoles, les plannings et les demandes internes. Une DRH et un responsable informatique, micro coupé au démarrage. Entreprise et personnes fictives.",
+  "typeProjet": "intranet",
+  "prospect": {
+    "nom": "Hespéride",
+    "url": "site/index.html",
+    "notes": "Recommandation d'un client de l'agence. Entreprise fictive pour la démonstration."
+  },
+  "interlocuteurs": [
+    {
+      "nom": "Nathalie Vasseur",
+      "fonction": "Directrice des ressources humaines"
+    },
+    {
+      "nom": "Karim Benali",
+      "fonction": "Responsable des systèmes d'information"
+    }
+  ],
+  "segments": [
+    {
+      "t": 0,
+      "d": 6,
+      "speaker": "commercial",
+      "text": "Bonjour à tous les deux. Karim, je crois que vous êtes en muet."
+    },
+    {
+      "t": 8,
+      "d": 4,
+      "speaker": "prospect",
+      "text": "Ah oui pardon, c'est bon là ? Bonjour."
+    },
+    {
+      "t": 14,
+      "d": 9,
+      "speaker": "commercial",
+      "text": "C'est parfait. Merci de prendre ce temps. Nathalie, on m'a dit beaucoup de bien de vous via Céline, qui est cliente chez nous."
+    },
+    {
+      "t": 25,
+      "d": 7,
+      "speaker": "prospect",
+      "text": "Oui, Céline m'a montré ce que vous aviez fait pour eux, c'est pour ça qu'on vous appelle."
+    },
+    {
+      "t": 34,
+      "d": 6,
+      "speaker": "commercial",
+      "text": "Super. Alors pour commencer, vous pouvez me présenter Hespéride en deux mots ?"
+    },
+    {
+      "t": 42,
+      "d": 14,
+      "speaker": "prospect",
+      "text": "Bien sûr. Hespéride, c'est un groupe de résidences seniors, des résidences services et deux établissements médicalisés. On a neuf résidences en Bretagne et en Pays de la Loire, et à peu près six cent quarante salariés."
+    },
+    {
+      "t": 57,
+      "d": 11,
+      "speaker": "prospect",
+      "text": "Moi je suis directrice des ressources humaines du groupe. Et Karim est notre responsable informatique, c'est lui qui gère tout le système d'information, avec un prestataire."
+    },
+    {
+      "t": 70,
+      "d": 5,
+      "speaker": "commercial",
+      "text": "D'accord. Et qu'est-ce qui vous fait chercher un intranet aujourd'hui ?"
+    },
+    {
+      "t": 77,
+      "d": 13,
+      "speaker": "prospect",
+      "text": "Le gros problème, c'est la communication avec le terrain. Les deux tiers de nos salariés, ce sont des aides-soignants, des agents hôteliers, des cuisiniers. Ils n'ont pas d'adresse mail professionnelle et pas d'ordinateur."
+    },
+    {
+      "t": 91,
+      "d": 14,
+      "speaker": "prospect",
+      "text": "Aujourd'hui les notes de service sont imprimées et affichées en salle de pause. Et entre eux, ils ont créé des groupes WhatsApp par résidence, ce qui pose des problèmes de confidentialité, on le sait."
+    },
+    {
+      "t": 106,
+      "d": 8,
+      "speaker": "prospect",
+      "text": "Donc on voudrait un intranet, un vrai portail collaborateurs, que tout le monde puisse ouvrir sur son téléphone."
+    },
+    {
+      "t": 116,
+      "d": 5,
+      "speaker": "commercial",
+      "text": "Je comprends très bien. Vous aviez déjà essayé quelque chose ?"
+    },
+    {
+      "t": 123,
+      "d": 17,
+      "speaker": "prospect",
+      "text": "Oui, on avait monté un SharePoint il y a trois ans, mais seuls les cadres l'utilisent, parce qu'il faut un compte Microsoft. Les équipes terrain ne l'ont jamais ouvert. Il y a aussi notre logiciel de planning, et le logiciel de paie."
+    },
+    {
+      "t": 142,
+      "d": 6,
+      "speaker": "commercial",
+      "text": "D'accord. Et Karim, côté comptes, les cadres ont donc tous un compte Microsoft ?"
+    },
+    {
+      "t": 150,
+      "d": 19,
+      "speaker": "prospect",
+      "text": "Oui, les cadres et les administratifs, à peu près cent vingt personnes, ont Microsoft 365. Les autres non. Il faudrait que les cadres se connectent avec leur compte Microsoft, et que les autres aient un accès simple, par exemple avec leur matricule et un code reçu par SMS."
+    },
+    {
+      "t": 171,
+      "d": 6,
+      "speaker": "commercial",
+      "text": "Très clair. Nathalie, concrètement, qu'est-ce que vous voudriez mettre dans cet intranet ?"
+    },
+    {
+      "t": 179,
+      "d": 16,
+      "speaker": "prospect",
+      "text": "D'abord les actualités du groupe et de chaque résidence. Les notes de service, avec une confirmation de lecture, parce qu'aujourd'hui on ne sait pas qui les a lues. Et les protocoles qualité, les procédures de soins, tout ce qui est documentaire."
+    },
+    {
+      "t": 196,
+      "d": 10,
+      "speaker": "prospect",
+      "text": "Ensuite l'annuaire, pour savoir qui appeler dans quelle résidence. Et les demandes : congés, échanges de planning, demandes de matériel, et les déclarations d'incident."
+    },
+    {
+      "t": 208,
+      "d": 8,
+      "speaker": "commercial",
+      "text": "Une note de service avec confirmation de lecture, c'est quelque chose qu'on voit souvent. Qui publie, qui lit ?"
+    },
+    {
+      "t": 218,
+      "d": 13,
+      "speaker": "prospect",
+      "text": "Les directeurs de résidence publient pour leur résidence, la direction et les RH publient pour tout le groupe. Les collaborateurs lisent et confirment. Et les responsables d'équipe valident les demandes de leurs équipes."
+    },
+    {
+      "t": 232,
+      "d": 8,
+      "speaker": "prospect",
+      "text": "Il faudrait aussi un rôle administrateur, pour Karim et pour moi, qui gère les comptes et les droits."
+    },
+    {
+      "t": 242,
+      "d": 5,
+      "speaker": "commercial",
+      "text": "Ok. Sur les demandes de congés, ça remonte où aujourd'hui ?"
+    },
+    {
+      "t": 249,
+      "d": 13,
+      "speaker": "prospect",
+      "text": "Sur papier. Le salarié remplit un formulaire, le responsable signe, et ça part aux RH qui ressaisissent dans le logiciel de planning. On a des pertes de formulaires toutes les semaines."
+    },
+    {
+      "t": 263,
+      "d": 10,
+      "speaker": "prospect",
+      "text": "Ce qu'on voudrait, c'est que le salarié fasse sa demande sur l'intranet, que son responsable la valide, et que les RH la voient directement."
+    },
+    {
+      "t": 275,
+      "d": 4,
+      "speaker": "commercial",
+      "text": "D'accord. Et une demande, qu'est-ce qu'elle contient ?"
+    },
+    {
+      "t": 281,
+      "d": 13,
+      "speaker": "prospect",
+      "text": "Le type de demande, les dates, le salarié, la résidence, le responsable qui valide et le statut. Pour les incidents, il faut aussi la gravité, le lieu et une photo éventuellement."
+    },
+    {
+      "t": 295,
+      "d": 11,
+      "speaker": "prospect",
+      "text": "Et une note de service, c'est un titre, un contenu, une résidence ou tout le groupe, une date de publication, et la liste de qui l'a lue."
+    },
+    {
+      "t": 308,
+      "d": 8,
+      "speaker": "commercial",
+      "text": "Très bien. Quand un aide-soignant ouvre l'intranet sur son téléphone en arrivant, il voit quoi en premier ?"
+    },
+    {
+      "t": 318,
+      "d": 16,
+      "speaker": "prospect",
+      "text": "Les notes de service à lire, en haut, bien visibles. Ensuite les actualités de sa résidence. Et un accès direct à ses demandes en cours. Il faut que ce soit très simple, certains ne sont pas à l'aise avec le numérique."
+    },
+    {
+      "t": 335,
+      "d": 14,
+      "speaker": "prospect",
+      "text": "Et pour nous, il faudrait suivre le taux de lecture des notes de service par résidence, et le délai de traitement des demandes. C'est ce que nous demandent les autorités de contrôle lors des audits qualité."
+    },
+    {
+      "t": 351,
+      "d": 4,
+      "speaker": "commercial",
+      "text": "C'est noté. Karim, des intégrations à prévoir ?"
+    },
+    {
+      "t": 357,
+      "d": 17,
+      "speaker": "prospect",
+      "text": "Idéalement récupérer la liste des salariés depuis le logiciel de paie, pour créer et supprimer les comptes automatiquement à chaque entrée ou départ. Et envoyer les congés validés dans le logiciel de planning, s'il a une API, ce que je dois vérifier."
+    },
+    {
+      "t": 375,
+      "d": 8,
+      "speaker": "prospect",
+      "text": "Et attention, on a des données de santé dans les déclarations d'incident. Donc hébergement certifié données de santé, c'est obligatoire."
+    },
+    {
+      "t": 385,
+      "d": 4,
+      "speaker": "commercial",
+      "text": "Bien sûr, c'est un point important. Côté calendrier ?"
+    },
+    {
+      "t": 391,
+      "d": 9,
+      "speaker": "prospect",
+      "text": "On aimerait lancer l'intranet en janvier, pour l'entretien annuel et les vœux du groupe. C'est un bon moment pour embarquer tout le monde."
+    },
+    {
+      "t": 402,
+      "d": 4,
+      "speaker": "commercial",
+      "text": "Et en budget, vous avez une idée de l'enveloppe ?"
+    },
+    {
+      "t": 408,
+      "d": 11,
+      "speaker": "prospect",
+      "text": "On a prévu trente-cinq mille euros dans le budget de l'année pour la première version. On sait que ça peut évoluer selon ce qu'on met dedans."
+    },
+    {
+      "t": 421,
+      "d": 3,
+      "speaker": "commercial",
+      "text": "D'accord. Et qui prend la décision ?"
+    },
+    {
+      "t": 426,
+      "d": 17,
+      "speaker": "prospect",
+      "text": "C'est le comité de direction qui valide, avec notre directeur général, Hervé Le Gall. Je présenterai le projet au comité du mois prochain. On a aussi reçu une offre d'un éditeur d'intranet en abonnement, mais on aimerait quelque chose fait pour nous."
+    },
+    {
+      "t": 445,
+      "d": 4,
+      "speaker": "commercial",
+      "text": "Et pour vous, qu'est-ce qui sera décisif ?"
+    },
+    {
+      "t": 451,
+      "d": 11,
+      "speaker": "prospect",
+      "text": "Que les équipes terrain l'utilisent vraiment, c'est le seul critère qui compte. Donc la simplicité sur téléphone. Et que ce soit sécurisé pour les données de santé."
+    },
+    {
+      "t": 464,
+      "d": 14,
+      "speaker": "commercial",
+      "text": "Très bien. Je vous propose de vous montrer une maquette avec vos couleurs à la fin de l'appel, et de prévoir un deuxième rendez-vous avec deux ou trois directeurs de résidence pour la tester ?"
+    },
+    {
+      "t": 480,
+      "d": 9,
+      "speaker": "prospect",
+      "text": "Très bonne idée. On peut organiser une séance de test avec deux directeurs de résidence et quelques aides-soignants, début du mois prochain."
+    },
+    {
+      "t": 491,
+      "d": 4,
+      "speaker": "commercial",
+      "text": "Parfait, je vous envoie des propositions de dates. Merci beaucoup."
+    },
+    {
+      "t": 497,
+      "d": 3,
+      "speaker": "prospect",
+      "text": "Merci à vous, à bientôt."
+    }
+  ],
+  "briefPatches": [
+    {
+      "apresSegment": 7,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "secteur",
+            "status": "obtenu",
+            "valeur": "Résidences seniors (résidences services et établissements médicalisés)",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S6",
+                "citation": "c'est un groupe de résidences seniors"
+              }
+            ]
+          },
+          {
+            "fieldId": "taille",
+            "status": "obtenu",
+            "valeur": "9 résidences en Bretagne et Pays de la Loire, environ 640 salariés",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S6",
+                "citation": "On a neuf résidences en Bretagne et en Pays de la Loire, et à peu près six cent quarante salariés"
+              }
+            ]
+          },
+          {
+            "fieldId": "interlocuteur",
+            "status": "obtenu",
+            "valeur": "Nathalie Vasseur, DRH du groupe (porteuse), et Karim Benali, responsable informatique",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S7",
+                "citation": "Moi je suis directrice des ressources humaines du groupe"
+              },
+              {
+                "segmentId": "S7",
+                "citation": "Karim est notre responsable informatique"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 11,
+      "patch": {
+        "nouveauxChamps": [
+          {
+            "id": "part_terrain",
+            "label": "Salariés sans poste informatique",
+            "description": "Part des salariés terrain sans mail ni ordinateur",
+            "groupe": "utilisateurs",
+            "type": "texte"
+          }
+        ],
+        "updates": [
+          {
+            "fieldId": "type_projet",
+            "status": "obtenu",
+            "valeur": "Intranet / portail collaborateurs accessible sur téléphone",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S11",
+                "citation": "on voudrait un intranet, un vrai portail collaborateurs"
+              }
+            ]
+          },
+          {
+            "fieldId": "contexte",
+            "status": "obtenu",
+            "valeur": "Communication difficile avec le terrain : notes de service affichées en salle de pause, groupes WhatsApp non maîtrisés",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S9",
+                "citation": "Le gros problème, c'est la communication avec le terrain"
+              },
+              {
+                "segmentId": "S10",
+                "citation": "les notes de service sont imprimées et affichées en salle de pause"
+              }
+            ]
+          },
+          {
+            "fieldId": "part_terrain",
+            "status": "obtenu",
+            "valeur": "Les deux tiers des salariés (aides-soignants, agents hôteliers, cuisiniers), sans mail professionnel ni ordinateur",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S9",
+                "citation": "Ils n'ont pas d'adresse mail professionnelle et pas d'ordinateur"
+              }
+            ]
+          },
+          {
+            "fieldId": "objectifs",
+            "status": "partiel",
+            "valeur": "Toucher tous les salariés sur leur téléphone et remplacer les groupes WhatsApp",
+            "items": [
+              {
+                "nom": "Toucher les équipes terrain",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Remplacer les groupes WhatsApp",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S11",
+                "citation": "que tout le monde puisse ouvrir sur son téléphone"
+              },
+              {
+                "segmentId": "S10",
+                "citation": "ce qui pose des problèmes de confidentialité"
+              }
+            ]
+          },
+          {
+            "fieldId": "acces",
+            "status": "obtenu",
+            "valeur": "Sur téléphone, pour des équipes terrain sans ordinateur",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S11",
+                "citation": "que tout le monde puisse ouvrir sur son téléphone"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "intranet",
+        "typeProjetPreuve": {
+          "segmentId": "S11",
+          "citation": "on voudrait un intranet, un vrai portail collaborateurs"
+        },
+        "resume": "Hespéride veut un intranet mobile pour toucher ses 640 salariés, dont les équipes terrain sans mail : notes de service avec confirmation de lecture, protocoles, annuaire et demandes internes."
+      }
+    },
+    {
+      "apresSegment": 15,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "existant",
+            "status": "obtenu",
+            "valeur": "SharePoint utilisé par les seuls cadres, logiciel de planning, logiciel de paie",
+            "items": [
+              {
+                "nom": "SharePoint",
+                "details": "cadres uniquement",
+                "attributs": []
+              },
+              {
+                "nom": "Logiciel de planning",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Logiciel de paie",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S13",
+                "citation": "on avait monté un SharePoint il y a trois ans, mais seuls les cadres l'utilisent"
+              }
+            ]
+          },
+          {
+            "fieldId": "intranet_sso",
+            "status": "obtenu",
+            "valeur": "Compte Microsoft 365 pour les 120 cadres et administratifs ; matricule et code SMS pour les autres",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S15",
+                "citation": "les cadres se connectent avec leur compte Microsoft"
+              },
+              {
+                "segmentId": "S15",
+                "citation": "avec leur matricule et un code reçu par SMS"
+              }
+            ]
+          },
+          {
+            "fieldId": "intranet_effectif",
+            "status": "obtenu",
+            "valeur": "640 salariés sur 9 résidences, dont 120 avec un compte Microsoft 365",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S6",
+                "citation": "à peu près six cent quarante salariés"
+              },
+              {
+                "segmentId": "S15",
+                "citation": "à peu près cent vingt personnes, ont Microsoft 365"
+              }
+            ]
+          },
+          {
+            "fieldId": "volume_utilisateurs",
+            "status": "obtenu",
+            "valeur": "Environ 640 salariés",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S6",
+                "citation": "à peu près six cent quarante salariés"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 18,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "intranet_contenus",
+            "status": "obtenu",
+            "valeur": "Actualités, notes de service avec confirmation de lecture, protocoles qualité, annuaire, demandes internes, incidents",
+            "items": [
+              {
+                "nom": "Actualités",
+                "details": "groupe et résidence",
+                "attributs": []
+              },
+              {
+                "nom": "Notes de service",
+                "details": "confirmation de lecture",
+                "attributs": []
+              },
+              {
+                "nom": "Protocoles qualité",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Annuaire",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Demandes",
+                "details": "congés, échanges de planning, matériel",
+                "attributs": []
+              },
+              {
+                "nom": "Déclarations d'incident",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S17",
+                "citation": "D'abord les actualités du groupe et de chaque résidence"
+              },
+              {
+                "segmentId": "S17",
+                "citation": "Les notes de service, avec une confirmation de lecture"
+              },
+              {
+                "segmentId": "S18",
+                "citation": "Ensuite l'annuaire, pour savoir qui appeler dans quelle résidence"
+              }
+            ]
+          },
+          {
+            "fieldId": "modules",
+            "status": "obtenu",
+            "valeur": "Actualités, notes de service, documents qualité, annuaire, demandes internes, incidents",
+            "items": [
+              {
+                "nom": "Actualités",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Notes de service",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Documents qualité",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Annuaire",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Demandes",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Incidents",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S17",
+                "citation": "les protocoles qualité, les procédures de soins"
+              },
+              {
+                "segmentId": "S18",
+                "citation": "congés, échanges de planning, demandes de matériel, et les déclarations d'incident"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 21,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "roles",
+            "status": "obtenu",
+            "valeur": "Direction et RH (publient pour le groupe), directeurs de résidence (publient), responsables d'équipe (valident), collaborateurs (lisent, demandent), administrateurs",
+            "items": [
+              {
+                "nom": "Direction / RH",
+                "details": "",
+                "attributs": [
+                  "publier pour le groupe"
+                ]
+              },
+              {
+                "nom": "Directeur de résidence",
+                "details": "",
+                "attributs": [
+                  "publier pour sa résidence"
+                ]
+              },
+              {
+                "nom": "Responsable d'équipe",
+                "details": "",
+                "attributs": [
+                  "valider les demandes"
+                ]
+              },
+              {
+                "nom": "Collaborateur",
+                "details": "",
+                "attributs": [
+                  "lire et confirmer",
+                  "faire une demande"
+                ]
+              },
+              {
+                "nom": "Administrateur",
+                "details": "",
+                "attributs": [
+                  "gérer les comptes et les droits"
+                ]
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S20",
+                "citation": "Les directeurs de résidence publient pour leur résidence"
+              },
+              {
+                "segmentId": "S20",
+                "citation": "les responsables d'équipe valident les demandes de leurs équipes"
+              },
+              {
+                "segmentId": "S21",
+                "citation": "Il faudrait aussi un rôle administrateur"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 24,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "processus",
+            "status": "obtenu",
+            "valeur": "Demande de congés : saisie par le salarié, validation par le responsable, visible par les RH (aujourd'hui sur papier) ; lecture confirmée des notes de service",
+            "items": [
+              {
+                "nom": "Demande de congés",
+                "details": "salarié → responsable → RH",
+                "attributs": []
+              },
+              {
+                "nom": "Note de service",
+                "details": "publication et confirmation de lecture",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S23",
+                "citation": "Le salarié remplit un formulaire, le responsable signe"
+              },
+              {
+                "segmentId": "S24",
+                "citation": "que le salarié fasse sa demande sur l'intranet, que son responsable la valide"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 27,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "entites",
+            "status": "obtenu",
+            "valeur": "Demande, incident, note de service, collaborateur, résidence",
+            "items": [
+              {
+                "nom": "Demande",
+                "details": "",
+                "attributs": [
+                  "type",
+                  "dates",
+                  "salarié",
+                  "résidence",
+                  "responsable",
+                  "statut"
+                ]
+              },
+              {
+                "nom": "Incident",
+                "details": "",
+                "attributs": [
+                  "gravité",
+                  "lieu",
+                  "photo"
+                ]
+              },
+              {
+                "nom": "Note de service",
+                "details": "",
+                "attributs": [
+                  "titre",
+                  "contenu",
+                  "résidence",
+                  "date de publication",
+                  "lectures"
+                ]
+              },
+              {
+                "nom": "Collaborateur",
+                "details": "",
+                "attributs": [
+                  "matricule",
+                  "résidence",
+                  "fonction"
+                ]
+              },
+              {
+                "nom": "Résidence",
+                "details": "",
+                "attributs": [
+                  "nom",
+                  "directeur"
+                ]
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S26",
+                "citation": "Le type de demande, les dates, le salarié, la résidence"
+              },
+              {
+                "segmentId": "S26",
+                "citation": "il faut aussi la gravité, le lieu et une photo"
+              },
+              {
+                "segmentId": "S27",
+                "citation": "une note de service, c'est un titre, un contenu"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 30,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "ecrans_prioritaires",
+            "status": "obtenu",
+            "valeur": "Accueil mobile : notes à lire en haut, actualités de la résidence, demandes en cours",
+            "items": [
+              {
+                "nom": "Accueil collaborateur",
+                "details": "notes à lire, actualités, demandes",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S29",
+                "citation": "Les notes de service à lire, en haut, bien visibles"
+              }
+            ]
+          },
+          {
+            "fieldId": "indicateurs",
+            "status": "obtenu",
+            "valeur": "Taux de lecture des notes par résidence, délai de traitement des demandes",
+            "items": [
+              {
+                "nom": "Taux de lecture des notes",
+                "details": "par résidence",
+                "attributs": []
+              },
+              {
+                "nom": "Délai de traitement des demandes",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S30",
+                "citation": "suivre le taux de lecture des notes de service par résidence, et le délai de traitement des demandes"
+              }
+            ]
+          },
+          {
+            "fieldId": "objectifs",
+            "status": "obtenu",
+            "valeur": "Toucher tous les salariés sur téléphone, savoir qui a lu les notes, dématérialiser les demandes, préparer les audits qualité",
+            "items": [
+              {
+                "nom": "Toucher les équipes terrain",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Tracer la lecture des notes",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Dématérialiser les demandes",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Audits qualité",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S11",
+                "citation": "que tout le monde puisse ouvrir sur son téléphone"
+              },
+              {
+                "segmentId": "S30",
+                "citation": "C'est ce que nous demandent les autorités de contrôle"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 33,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "integrations",
+            "status": "obtenu",
+            "valeur": "Logiciel de paie (création et suppression automatiques des comptes) ; logiciel de planning (congés validés, API à vérifier)",
+            "items": [
+              {
+                "nom": "Logiciel de paie",
+                "details": "liste des salariés",
+                "attributs": []
+              },
+              {
+                "nom": "Logiciel de planning",
+                "details": "congés validés",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S32",
+                "citation": "récupérer la liste des salariés depuis le logiciel de paie"
+              },
+              {
+                "segmentId": "S32",
+                "citation": "envoyer les congés validés dans le logiciel de planning"
+              }
+            ]
+          },
+          {
+            "fieldId": "contraintes",
+            "status": "obtenu",
+            "valeur": "Données de santé dans les incidents : hébergement certifié données de santé obligatoire ; utilisateurs peu à l'aise avec le numérique",
+            "items": [
+              {
+                "nom": "Hébergement certifié données de santé",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Grande simplicité d'usage",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S33",
+                "citation": "hébergement certifié données de santé, c'est obligatoire"
+              },
+              {
+                "segmentId": "S29",
+                "citation": "certains ne sont pas à l'aise avec le numérique"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 37,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "delai",
+            "status": "obtenu",
+            "valeur": "Lancement en janvier (entretiens annuels et vœux du groupe)",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S35",
+                "citation": "On aimerait lancer l'intranet en janvier"
+              }
+            ]
+          },
+          {
+            "fieldId": "budget",
+            "status": "obtenu",
+            "valeur": "35 k€ prévus pour la première version",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S37",
+                "citation": "On a prévu trente-cinq mille euros dans le budget de l'année pour la première version"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 39,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "decideurs",
+            "status": "obtenu",
+            "valeur": "Comité de direction avec le directeur général Hervé Le Gall ; présentation par la DRH au comité du mois prochain",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S39",
+                "citation": "C'est le comité de direction qui valide, avec notre directeur général, Hervé Le Gall"
+              }
+            ]
+          },
+          {
+            "fieldId": "concurrence",
+            "status": "obtenu",
+            "valeur": "Offre d'un éditeur d'intranet en abonnement",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S39",
+                "citation": "On a aussi reçu une offre d'un éditeur d'intranet en abonnement"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 41,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "criteres",
+            "status": "obtenu",
+            "valeur": "Adoption réelle par les équipes terrain, simplicité sur téléphone, sécurité des données de santé",
+            "items": [
+              {
+                "nom": "Adoption par le terrain",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Simplicité sur téléphone",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Sécurité des données de santé",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S41",
+                "citation": "Que les équipes terrain l'utilisent vraiment"
+              },
+              {
+                "segmentId": "S41",
+                "citation": "Donc la simplicité sur téléphone"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 43,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "prochaine_etape",
+            "status": "obtenu",
+            "valeur": "Séance de test avec deux directeurs de résidence et des aides-soignants début du mois prochain",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S43",
+                "citation": "On peut organiser une séance de test avec deux directeurs de résidence"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    }
+  ]
+}

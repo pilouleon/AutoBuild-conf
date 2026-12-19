@@ -3,7 +3,7 @@ export const PARAM_GROUPS = [
   { titre: 'Compte', items: [['profil', 'Profil'], ['agence', 'Agence et signature']] },
   {
     titre: 'Pendant l’appel',
-    items: [['ia', 'Accès à l’IA'], ['son', 'Audio et transcription'], ['widget', 'Widget'], ['brief', 'Brief et checklist'], ['maquette', 'Maquette']]
+    items: [['ia', 'Accès à l’IA'], ['claude-code', 'Connecter Claude Code'], ['son', 'Audio et transcription'], ['widget', 'Widget'], ['brief', 'Brief et checklist'], ['maquette', 'Maquette']]
   },
   { titre: 'Après l’appel', items: [['comptes-rendus', 'Comptes rendus']] },
   {

@@ -88,6 +88,39 @@ export interface GenerationState {
   activity?: string
 }
 
+/** Journal de ce que fait Claude, affiché en direct (et enregistré pour la rediffusion des démos). */
+export type JournalType = 'pensee' | 'lecture' | 'ecriture' | 'recherche' | 'brief' | 'etape' | 'compilation' | 'version' | 'erreur' | 'info'
+
+export interface JournalEntry {
+  at: number
+  type: JournalType
+  texte: string
+  /** Contenu complémentaire (extrait de code écrit, valeur notée dans le brief…). */
+  detail?: string
+}
+
+/**
+ * Démonstration :
+ *  - direct      : la conversation est rejouée en temps réel (×1) et Claude remplit vraiment le brief et code la maquette ;
+ *  - rediffusion : un passage « direct » enregistré est rejoué (×1 à ×20), sans appel à l'IA ;
+ *  - apercu      : sans IA, brief rejoué et maquette de base.
+ */
+export type DemoMode = 'direct' | 'rediffusion' | 'apercu'
+
+export interface RediffusionInfo {
+  id: string
+  scenarioId: string
+  creeLe: number
+  /** Durée totale (conversation + finition de la maquette). */
+  dureeMs: number
+  /** Durée de la conversation seule. */
+  conversationMs: number
+  /** Étapes de Claude réussies (versions de la maquette). */
+  etapesIa: number
+  templateName?: string
+  pctBrief: number
+}
+
 export type SessionPhase = 'inactif' | 'preparation' | 'pret' | 'ecoute' | 'finalisation' | 'termine'
 
 /** État du rendez-vous en direct (une seule session à la fois). */
@@ -115,7 +148,17 @@ export interface SessionState {
   }
   generation: GenerationState
   logs: LogEntry[]
-  simulation?: { scenarioId: string; speed: number; briefRejoue?: boolean }
+  /** Ce que fait Claude (brief, lecture et écriture des fichiers, compilation), du plus ancien au plus récent. */
+  journal: JournalEntry[]
+  simulation?: {
+    scenarioId: string
+    speed: number
+    briefRejoue?: boolean
+    mode?: DemoMode
+    rediffusionId?: string
+    /** La conversation rejouée est terminée (la maquette peut encore être en cours). */
+    conversationFinie?: boolean
+  }
 }
 
 // ── Données enregistrées sur le poste ────────────────────────────
@@ -194,6 +237,9 @@ export interface Rdv {
   repriseDe?: string
   /** Démo : scénario rejoué à la place de l'audio. */
   scenarioId?: string
+  /** Démo : mode choisi au lancement, et enregistrement rejoué en rediffusion. */
+  demoMode?: DemoMode
+  rediffusionId?: string
   logs?: LogEntry[]
   creeLe: number
   majLe: number
@@ -224,7 +270,12 @@ export type BriefProvider = 'claude' | 'gemini' | 'scenario'
 export interface Settings {
   briefProvider: Exclude<BriefProvider, 'scenario'>
   /** Comment accéder à Claude : clé API Anthropic, ou Claude Code installé sur le poste (abonnement). */
-  claude: { mode: 'api' | 'claude-code'; cliPath: string }
+  claude: {
+    mode: 'api' | 'claude-code'
+    cliPath: string
+    /** Dernier test réussi de Claude Code (connexion vérifiée par un vrai appel). */
+    verifie?: { le: number; version?: string }
+  }
   transcriptionMode: TranscriptionMode
   models: {
     geminiTranscription: string
@@ -264,6 +315,10 @@ export interface ScenarioInfo {
   titre: string
   description: string
   dureeSec: number
+  prospect?: string
+  /** Template attendu (pour l'affichage). */
+  typeProjet?: string
+  interlocuteurs?: Contact[]
 }
 
 export interface TemplatePage {

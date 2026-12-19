@@ -13,6 +13,8 @@ export interface Scenario {
   id: string
   titre: string
   description: string
+  /** Type de projet attendu (id du catalogue), pour l'affichage et les tests. */
+  typeProjet?: string
   prospect: { nom: string; url: string; notes?: string }
   /** Personnes côté prospect (fictives). */
   interlocuteurs?: Contact[]
@@ -35,10 +37,11 @@ export function listScenarios(root: string): ScenarioInfo[] {
   if (!existsSync(root)) return []
   return readdirSync(root, { withFileTypes: true })
     .filter((d) => d.isDirectory() && existsSync(join(root, d.name, 'scenario.json')))
+    .sort((a, b) => a.name.localeCompare(b.name))
     .map((d) => {
       const s = loadScenario(join(root, d.name))
       const last = s.segments[s.segments.length - 1]
-      return { id: s.id, titre: s.titre, description: s.description, dureeSec: last ? last.t + last.d : 0 }
+      return { id: s.id, titre: s.titre, description: s.description, dureeSec: last ? last.t + last.d : 0, prospect: s.prospect.nom, typeProjet: s.typeProjet, interlocuteurs: s.interlocuteurs }
     })
 }
 

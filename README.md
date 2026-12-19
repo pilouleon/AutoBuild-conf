@@ -38,9 +38,41 @@ npm run setup      # installe l'application + les dépendances du template « so
 npm run dev        # lance l'application
 ```
 
-**Sans clé API**, cliquez sur **« Lancer la démonstration »** : un faux rendez-vous (entreprise fictive de travaux
-publics) est créé, préparé, puis rejoué en accéléré ; le widget, le brief et la maquette se construisent comme en vrai
-(maquette « de base », sans IA de génération).
+### Mode démo : 4 faux rendez-vous, Claude qui code pour de vrai
+
+**Mode démo** (menu) ou *Choisir une démonstration* au premier lancement : 4 rendez-vous visio fictifs entre un
+commercial et un prospect (dialogues originaux, écrits sur le modèle de vrais transcripts de rendez-vous) :
+
+| Scénario | Projet | Durée |
+|---|---|---|
+| Brenvale (négoce de matériaux) | extranet / portail client | ~10 min |
+| Hespéride (réseau de cliniques) | intranet RH et communication | ~8 min |
+| Morvan (menuiserie industrielle) | ERP atelier : devis, fabrication, stock | ~8 min |
+| Ternovia (travaux publics) | application métier de pilotage de chantiers | ~9 min |
+
+Pendant la démo, AutoBuild affiche côte à côte la **conversation**, le **journal de Claude** (ce qu'il note dans le
+brief, les fichiers qu'il lit et écrit avec un extrait du code, la compilation, chaque nouvelle version) et la
+**maquette** qui se met à jour. Trois modes :
+
+| Mode | Vitesse | Ce qui se passe |
+|---|---|---|
+| **Claude code en direct** | **×1 imposé** | Claude remplit vraiment le brief et code vraiment la maquette, au rythme réel de la conversation. Nécessite Claude (Claude Code connecté ou clé API) et la génération sur mesure activée. La démo est enregistrée. |
+| **Rediffusion** | ×1 à ×20 | Rejoue une démo déjà codée (conversation, journal, brief et versions de la maquette) sans aucun appel à Claude. Les 3 dernières par scénario sont gardées dans `rediffusions/` des données de l'application. |
+| **Aperçu sans IA** | ×1 à ×20 | Brief rejoué tel qu'une IA l'aurait rempli, maquette de base sans Claude. Pour découvrir l'interface sans rien configurer. |
+
+La démo se termine d'elle-même à la fin de la conversation ; *Widget* montre le widget utilisé pendant un vrai appel.
+Les scénarios sont dans `scenarios/` (transcript, site web fictif, patchs de brief) ; `AUTOBUILD_SCENARIOS=dossier`
+en charge d'autres.
+
+### Connecter Claude Code
+
+**Paramètres › Connecter Claude Code** (ou *Claude Code* en bas du menu) : un tutoriel en 3 étapes.
+1. **Installer** : la commande officielle s'affiche (`curl -fsSL https://claude.ai/install.sh | bash` sur Mac et Linux,
+   `irm https://claude.ai/install.ps1 | iex` dans PowerShell sur Windows), avec *Copier* et *Ouvrir le terminal et
+   installer* ; AutoBuild détecte l'installation toute seule.
+2. **Se connecter** : *Ouvrir Claude Code pour me connecter* lance `claude` dans le terminal, qui propose la connexion
+   à votre compte Claude (abonnement Pro, Max, Team ou Enterprise, ou compte Console).
+3. **Vérifier** : *Tester la connexion* fait un vrai petit appel ; AutoBuild passe alors en mode « Claude Code ».
 
 **Pour un vrai rendez-vous**, ouvrez **Paramètres › Accès à l'IA** (ou suivez la mise en route en 4 étapes du premier lancement) :
 
@@ -99,7 +131,8 @@ En local : `npm run dist:mac` (sur un Mac) ou `npm run dist:win` (sur un PC Wind
 | **Prospects** (⌘3) | entreprises, interlocuteurs, identité visuelle, maquettes |
 | **Bibliothèque › Templates et pages** | templates intégrés, 12 pages prêtes à l'emploi, templates de l'agence |
 | **Prochains appels** | les 3 prochains rendez-vous, dans le menu |
-| **Mode démo** | faux rendez-vous rejoué de ×1 à ×20 |
+| **Mode démo** | 4 faux rendez-vous : Claude code en direct (×1), rediffusion (×1 à ×20) ou aperçu sans IA |
+| **Claude Code** | état de la connexion et tutoriel *Connecter Claude Code* |
 | **Paramètres** (⌘,) | Compte · Pendant l'appel (IA, audio, widget, brief, maquette) · Après l'appel (comptes rendus) · Application (raccourcis, données, diagnostic, mode démo, guide, à propos) |
 
 Partout : **⌘K** (Ctrl K) recherche et lance une action, **⌘N** nouveau rendez-vous.
@@ -162,13 +195,14 @@ npm test                 # tests unitaires et d'intégration (brief, preuves, au
 npm run typecheck        # TypeScript : application + template
 npm run demo:headless    # pipeline complet sans interface : scénario → brief → maquette → compilation
 npm run test:app         # application Electron pilotée (xvfb-run sous Linux) avec captures d'écran
+npm run test:demo        # connecteur Claude Code + démo en direct puis rediffusion ×20 (Claude Code simulé)
 npm run test:audio       # chaîne audio réelle avec le micro factice de Chromium
 ```
 
 ## État
 
 Fonctionne et testé : parcours complet en démonstration (création, préparation, widget, fin, présentation,
-rendez-vous passé), 4 templates et leur bibliothèque de pages, extraction de marque, générateur de base, garde-fou de
+rendez-vous passé), démo en direct et rediffusion (avec un Claude Code simulé), connecteur Claude Code, 4 templates et leur bibliothèque de pages, extraction de marque, générateur de base, garde-fou de
 compilation et versions, chaîne audio (micro + son de l'ordinateur) jusqu'à l'envoi des tronçons. **À valider sur vos
 machines** : capture de l'audio système sur macOS et Windows, widget au-dessus d'une visio plein écran, appels réels à
 Gemini et Claude, temps et coût de génération. Voir [docs/tests-terrain.md](docs/tests-terrain.md).

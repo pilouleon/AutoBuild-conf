@@ -9,8 +9,9 @@ import Anthropic from '@anthropic-ai/sdk'
 import { GoogleGenAI } from '@google/genai'
 import { BrowserWindow, app, desktopCapturer, dialog, globalShortcut, ipcMain, nativeImage, screen, session as electronSession, shell } from 'electron'
 import { briefToMarkdown, compteRenduEmail, compteRenduHtml } from '@shared/brief/export'
-import type { AppData, NouveauRdvInput, Prospect, Rdv, SessionState, Settings, Speaker } from '@shared/types'
+import type { AppData, DemoMode, NouveauRdvInput, Prospect, Rdv, SessionState, Settings, Speaker } from '@shared/types'
 import { claudeStructured, claudeVersion, findClaudeCli } from './claude-code/cli'
+import { installCommand, openTerminal } from './claude-code/connect'
 import { killAllChildren } from './generator/node-runner'
 import { toInfo } from './generator/templates'
 import { Session } from './session'
@@ -29,6 +30,8 @@ const here = import.meta.dirname
 const resources = app.isPackaged ? process.resourcesPath : app.getAppPath()
 const preload = join(here, '../preload/index.cjs')
 const SHORTCUT = 'CommandOrControl+Alt+C'
+/** Scénarios de démonstration (AUTOBUILD_SCENARIOS : autre dossier, pour les tests). */
+const scenariosRoot = process.env.AUTOBUILD_SCENARIOS || join(resources, 'scenarios')
 
 let mainWindow: BrowserWindow | undefined
 let widgetWindow: BrowserWindow | undefined
@@ -281,10 +284,20 @@ function registerIpc(): void {
         timeoutMs: 90_000,
         effort: 'low'
       })
-      return { ok: true, message: `Connecté (${version ?? 'version inconnue'}) : « ${data.reponse} »`, path: cli.path }
+      return { ok: true, message: `Connecté (${version ?? 'version inconnue'}) : « ${data.reponse} »`, path: cli.path, version }
     } catch (err) {
       return { ok: false, message: `${(err as Error).message}${version ? ` (${version})` : ''}`, path: cli.path }
     }
+  })
+  // Connecteur Claude Code : installation et connexion dans le terminal officiel, puis vérification.
+  ipcMain.handle('claude-code:status', async () => {
+    const cli = await findClaudeCli(settingsStore.get().claude.cliPath)
+    if (!cli) return { installe: false, commande: installCommand() }
+    return { installe: true, chemin: cli.path, version: await claudeVersion(cli), commande: installCommand() }
+  })
+  ipcMain.handle('claude-code:terminal', async (_e, action: 'installer' | 'connecter') => {
+    const cli = action === 'connecter' ? await findClaudeCli(settingsStore.get().claude.cliPath) : undefined
+    return openTerminal(action, cli?.path)
   })
   ipcMain.handle('keys:test', async () => {
     const k = settingsStore.getKeys()
@@ -308,7 +321,7 @@ function registerIpc(): void {
     }
     return out
   })
-  ipcMain.handle('scenarios:list', () => listScenarios(join(resources, 'scenarios')))
+  ipcMain.handle('scenarios:list', () => listScenarios(scenariosRoot))
   ipcMain.handle('templates:list', () => session.templates().map(toInfo))
 
   // Rendez-vous et prospects (enregistrés sur ce poste).
@@ -318,6 +331,8 @@ function registerIpc(): void {
     prepareInBackground(rdv.id)
     return rdv
   })
+  ipcMain.handle('demo:rediffusions', (_e, scenarioId?: string) => session.listRediffusions(scenarioId))
+  ipcMain.handle('demo:rediffusion-delete', (_e, id: string) => session.deleteRediffusion(id))
   ipcMain.handle('rdv:demo', (_e, scenarioId: string) => {
     const rdv = session.createDemoRdv(scenarioId)
     prepareInBackground(rdv.id)
@@ -342,10 +357,13 @@ function registerIpc(): void {
   ipcMain.handle('live:open', (_e, rdvId: string, speed?: number) => session.open(rdvId, { speed }))
   ipcMain.handle('live:start', async () => {
     await session.startListening()
+    // Démonstration : on reste dans l'interface pour suivre la conversation, le travail de Claude et la maquette.
+    if (session.state.simulation) return showMain()
     // L'interface se retire, le widget prend le relais.
     openWidget()
     mainWindow?.hide()
   })
+  ipcMain.handle('live:demo-options', (_e, mode: DemoMode, speed: number, rediffusionId?: string) => session.setDemoOptions(mode, speed, rediffusionId))
   ipcMain.handle('live:pause', (_e, v: boolean) => session.setPause(v))
   ipcMain.handle('live:finish', async (_e, presenter?: boolean) => {
     const id = session.state.rdvId
@@ -443,7 +461,7 @@ app.whenReady().then(() => {
     keys: () => settingsStore.getKeys(),
     store,
     templatesRoot: join(resources, 'templates'),
-    scenariosRoot: join(resources, 'scenarios'),
+    scenariosRoot,
     dataDir: app.getPath('userData'),
     decodeImage: (bytes) => {
       const img = nativeImage.createFromBuffer(Buffer.from(bytes))

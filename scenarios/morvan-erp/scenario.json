@@ -1,0 +1,1231 @@
+{
+  "id": "morvan-erp",
+  "titre": "Morvan Agencement — ERP d'atelier (mobilier sur mesure)",
+  "description": "Faux R1 d'environ 9 minutes en visio : un fabricant de mobilier d'agencement sur mesure (42 salariés, atelier et équipes de pose) veut un outil de gestion du devis à la facture : chiffrage, commandes, ordres de fabrication, stock de panneaux, achats et acomptes. Le gérant parle vite, la responsable administrative précise les chiffres. Entreprise et personnes fictives.",
+  "typeProjet": "erp",
+  "prospect": {
+    "nom": "Morvan Agencement",
+    "url": "site/index.html",
+    "notes": "Contact via le formulaire du site après un article sur la digitalisation des PME industrielles. Entreprise fictive pour la démonstration."
+  },
+  "interlocuteurs": [
+    {
+      "nom": "Thomas Morvan",
+      "fonction": "Gérant"
+    },
+    {
+      "nom": "Élodie Garnier",
+      "fonction": "Responsable administrative et achats"
+    }
+  ],
+  "segments": [
+    {
+      "t": 0,
+      "d": 4,
+      "speaker": "commercial",
+      "text": "Bonjour Thomas, bonjour Élodie. Vous me voyez bien ?"
+    },
+    {
+      "t": 6,
+      "d": 10,
+      "speaker": "prospect",
+      "text": "Oui oui, on est tous les deux dans mon bureau, à l'atelier. Il y a un peu de bruit derrière, désolé, c'est la scie."
+    },
+    {
+      "t": 18,
+      "d": 8,
+      "speaker": "commercial",
+      "text": "Pas de souci, on vous entend bien. Merci pour ce rendez-vous. Pour commencer, vous pouvez me présenter Morvan Agencement ?"
+    },
+    {
+      "t": 28,
+      "d": 17,
+      "speaker": "prospect",
+      "text": "Alors on fabrique du mobilier d'agencement sur mesure : des boutiques, des hôtels, des restaurants, des bureaux. On dessine, on fabrique dans notre atelier près de Lyon, et on pose chez le client. On est quarante-deux, dont vingt-cinq à l'atelier et huit poseurs."
+    },
+    {
+      "t": 46,
+      "d": 14,
+      "speaker": "prospect",
+      "text": "Moi c'est Thomas, je suis le gérant, j'ai repris l'entreprise de mon père il y a six ans. Et Élodie est responsable administrative et des achats, elle s'occupe de toute la partie facturation et fournisseurs."
+    },
+    {
+      "t": 62,
+      "d": 6,
+      "speaker": "commercial",
+      "text": "Très bien. Et qu'est-ce qui vous amène à chercher un outil aujourd'hui ?"
+    },
+    {
+      "t": 70,
+      "d": 16,
+      "speaker": "prospect",
+      "text": "Franchement on est débordés par l'administratif. Les devis sont faits sur Excel, chaque chargé d'affaires a son propre fichier. Quand le client signe, on ressaisit tout pour faire les commandes fournisseurs, puis encore pour l'atelier, puis encore pour la facture."
+    },
+    {
+      "t": 87,
+      "d": 10,
+      "speaker": "prospect",
+      "text": "Et on ne sait jamais vraiment si un chantier a été rentable. On découvre en fin d'année qu'on a perdu de l'argent sur certaines affaires."
+    },
+    {
+      "t": 98,
+      "d": 10,
+      "speaker": "prospect",
+      "text": "Ce qu'on voudrait, c'est un vrai outil de gestion, un ERP adapté à notre métier, du devis jusqu'à la facture, avec la fabrication au milieu."
+    },
+    {
+      "t": 110,
+      "d": 4,
+      "speaker": "commercial",
+      "text": "Je vois. Vous avez regardé des logiciels du marché ?"
+    },
+    {
+      "t": 116,
+      "d": 16,
+      "speaker": "prospect",
+      "text": "Oui, on a vu deux ERP pour l'industrie du bois, mais ils sont faits pour la fabrication en série. Nous, chaque meuble est unique. Et un autre prestataire nous a proposé de paramétrer un ERP généraliste, mais ça paraissait très lourd."
+    },
+    {
+      "t": 134,
+      "d": 4,
+      "speaker": "commercial",
+      "text": "D'accord. Élodie, aujourd'hui, à part Excel, vous utilisez quoi ?"
+    },
+    {
+      "t": 140,
+      "d": 16,
+      "speaker": "prospect",
+      "text": "Un logiciel de comptabilité, chez notre expert-comptable, Excel pour les devis et le suivi des affaires, et un logiciel de dessin pour les plans. Et le planning de l'atelier, c'est un grand tableau blanc dans le bureau de Thomas."
+    },
+    {
+      "t": 158,
+      "d": 9,
+      "speaker": "commercial",
+      "text": "Le fameux tableau blanc. Alors reprenons le parcours d'une affaire. Comment ça se passe, du premier contact à la facture ?"
+    },
+    {
+      "t": 169,
+      "d": 14,
+      "speaker": "prospect",
+      "text": "Le chargé d'affaires fait le relevé et le devis, avec les quantités de panneaux, la quincaillerie et les heures d'atelier et de pose. Le client signe et verse un acompte de trente pour cent."
+    },
+    {
+      "t": 184,
+      "d": 14,
+      "speaker": "prospect",
+      "text": "Ensuite on commande les matières aux fournisseurs, on lance la fabrication avec des fiches pour l'atelier, puis la pose. Et on facture le solde à la réception, parfois avec des situations intermédiaires sur les gros chantiers."
+    },
+    {
+      "t": 200,
+      "d": 5,
+      "speaker": "commercial",
+      "text": "Très clair. Dans votre devis, qu'est-ce que vous chiffrez exactement ?"
+    },
+    {
+      "t": 207,
+      "d": 16,
+      "speaker": "prospect",
+      "text": "Chaque devis a un client, une affaire, des lots, par exemple comptoir, rayonnages, cabine, et pour chaque lot les matières, les heures d'atelier, les heures de pose et la marge. On aimerait avoir une bibliothèque d'ouvrages types pour aller plus vite."
+    },
+    {
+      "t": 225,
+      "d": 5,
+      "speaker": "commercial",
+      "text": "Et côté atelier, un ordre de fabrication, il contient quoi ?"
+    },
+    {
+      "t": 232,
+      "d": 13,
+      "speaker": "prospect",
+      "text": "L'affaire, le lot, les plans, la liste des pièces à débiter, le poste de travail, la date prévue, et le temps passé réel. Les gars pointent leurs heures sur papier aujourd'hui."
+    },
+    {
+      "t": 246,
+      "d": 10,
+      "speaker": "prospect",
+      "text": "Ce serait bien qu'ils pointent sur une tablette à l'atelier, par ordre de fabrication. Comme ça on compare le temps prévu et le temps réel."
+    },
+    {
+      "t": 258,
+      "d": 2,
+      "speaker": "commercial",
+      "text": "Et le stock ?"
+    },
+    {
+      "t": 262,
+      "d": 16,
+      "speaker": "prospect",
+      "text": "On a un stock de panneaux, de stratifiés et de quincaillerie. On a deux dépôts, l'atelier et un petit entrepôt à côté. Aujourd'hui on fait l'inventaire une fois par an et on est souvent en rupture sur des références courantes."
+    },
+    {
+      "t": 280,
+      "d": 3,
+      "speaker": "commercial",
+      "text": "D'accord. Qui utiliserait l'outil chez vous ?"
+    },
+    {
+      "t": 285,
+      "d": 18,
+      "speaker": "prospect",
+      "text": "Les quatre chargés d'affaires pour les devis et le suivi de leurs affaires, Élodie et son assistante pour les achats et la facturation, le chef d'atelier pour la planification, les compagnons pour le pointage, et moi pour le pilotage. Ça fait une quarantaine d'utilisateurs avec l'atelier."
+    },
+    {
+      "t": 305,
+      "d": 6,
+      "speaker": "commercial",
+      "text": "Et vous Thomas, quand vous ouvrez l'outil le matin, vous voulez voir quoi ?"
+    },
+    {
+      "t": 313,
+      "d": 13,
+      "speaker": "prospect",
+      "text": "La marge par affaire, prévue et réelle. Le carnet de commandes, ce qu'on a signé et pas encore produit. La charge de l'atelier sur les prochaines semaines. Et les factures clients en retard."
+    },
+    {
+      "t": 327,
+      "d": 11,
+      "speaker": "prospect",
+      "text": "Et pour le chef d'atelier, il faut un planning de l'atelier par semaine, avec les ordres de fabrication par poste. C'est l'écran qui remplacerait le tableau blanc."
+    },
+    {
+      "t": 340,
+      "d": 3,
+      "speaker": "commercial",
+      "text": "Très bien. Côté intégrations ?"
+    },
+    {
+      "t": 345,
+      "d": 17,
+      "speaker": "prospect",
+      "text": "Il faut exporter les factures et les achats vers la comptabilité de notre expert-comptable, il nous a dit qu'un export comptable standard suffisait. Et ce serait idéal de récupérer les listes de pièces depuis le logiciel de dessin, mais ça c'est un bonus."
+    },
+    {
+      "t": 363,
+      "d": 10,
+      "speaker": "prospect",
+      "text": "Il y a aussi trois ans d'historique de devis sous Excel, qu'on aimerait récupérer si c'est possible, au moins les clients et les ouvrages types."
+    },
+    {
+      "t": 375,
+      "d": 3,
+      "speaker": "commercial",
+      "text": "C'est noté. En termes de délai ?"
+    },
+    {
+      "t": 380,
+      "d": 10,
+      "speaker": "prospect",
+      "text": "Idéalement démarrer avec les devis et la facturation en mars, avant notre grosse saison des boutiques. La fabrication et le stock pourraient suivre à l'été."
+    },
+    {
+      "t": 392,
+      "d": 3,
+      "speaker": "commercial",
+      "text": "Et pour le budget ?"
+    },
+    {
+      "t": 397,
+      "d": 12,
+      "speaker": "prospect",
+      "text": "On s'est fixé quatre-vingts mille euros maximum pour l'ensemble, éventuellement en deux phases. On a une aide de la région pour la transformation numérique qui peut couvrir une partie."
+    },
+    {
+      "t": 411,
+      "d": 3,
+      "speaker": "commercial",
+      "text": "D'accord. La décision, c'est vous Thomas ?"
+    },
+    {
+      "t": 416,
+      "d": 13,
+      "speaker": "prospect",
+      "text": "Oui, c'est moi qui décide, mais je veux l'avis d'Élodie et du chef d'atelier, parce que ce sont eux qui vont l'utiliser tous les jours. Et notre expert-comptable regardera la partie facturation."
+    },
+    {
+      "t": 430,
+      "d": 12,
+      "speaker": "prospect",
+      "text": "Pour nous le plus important c'est que ce soit adapté au sur-mesure, pas une usine à gaz. Que l'atelier l'adopte. Et avoir un interlocuteur proche, qui comprend notre métier."
+    },
+    {
+      "t": 443,
+      "d": 9,
+      "speaker": "prospect",
+      "text": "Et attention, le wifi à l'atelier n'est pas terrible, il faut que le pointage tienne le coup même avec une connexion moyenne."
+    },
+    {
+      "t": 454,
+      "d": 13,
+      "speaker": "commercial",
+      "text": "Bien noté. Je vous propose de vous montrer une première maquette à la fin de cet appel, et de faire un deuxième rendez-vous à l'atelier pour voir le tableau blanc en vrai."
+    },
+    {
+      "t": 469,
+      "d": 7,
+      "speaker": "prospect",
+      "text": "Avec plaisir, venez à l'atelier, mardi ou jeudi de la semaine prochaine, on vous fera visiter."
+    },
+    {
+      "t": 478,
+      "d": 5,
+      "speaker": "commercial",
+      "text": "Parfait, je vous confirme ça par mail. Merci à tous les deux."
+    },
+    {
+      "t": 485,
+      "d": 2,
+      "speaker": "prospect",
+      "text": "Merci, à bientôt."
+    }
+  ],
+  "briefPatches": [
+    {
+      "apresSegment": 5,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "secteur",
+            "status": "obtenu",
+            "valeur": "Fabrication de mobilier d'agencement sur mesure (boutiques, hôtels, restaurants, bureaux)",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S4",
+                "citation": "on fabrique du mobilier d'agencement sur mesure"
+              }
+            ]
+          },
+          {
+            "fieldId": "taille",
+            "status": "obtenu",
+            "valeur": "42 salariés dont 25 à l'atelier et 8 poseurs, atelier près de Lyon",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S4",
+                "citation": "On est quarante-deux, dont vingt-cinq à l'atelier et huit poseurs"
+              }
+            ]
+          },
+          {
+            "fieldId": "interlocuteur",
+            "status": "obtenu",
+            "valeur": "Thomas Morvan, gérant, et Élodie Garnier, responsable administrative et achats",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S5",
+                "citation": "Moi c'est Thomas, je suis le gérant"
+              },
+              {
+                "segmentId": "S5",
+                "citation": "Élodie est responsable administrative et des achats"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 9,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "type_projet",
+            "status": "obtenu",
+            "valeur": "ERP adapté au mobilier sur mesure, du devis à la facture",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S9",
+                "citation": "un ERP adapté à notre métier, du devis jusqu'à la facture"
+              }
+            ]
+          },
+          {
+            "fieldId": "contexte",
+            "status": "obtenu",
+            "valeur": "Devis sur Excel par chargé d'affaires, ressaisies multiples (achats, atelier, facture), rentabilité des chantiers inconnue",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S7",
+                "citation": "Les devis sont faits sur Excel, chaque chargé d'affaires a son propre fichier"
+              },
+              {
+                "segmentId": "S8",
+                "citation": "on ne sait jamais vraiment si un chantier a été rentable"
+              }
+            ]
+          },
+          {
+            "fieldId": "objectifs",
+            "status": "partiel",
+            "valeur": "Supprimer les ressaisies et connaître la rentabilité de chaque affaire",
+            "items": [
+              {
+                "nom": "Supprimer les ressaisies",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Connaître la rentabilité par affaire",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S7",
+                "citation": "on ressaisit tout pour faire les commandes fournisseurs"
+              },
+              {
+                "segmentId": "S8",
+                "citation": "On découvre en fin d'année qu'on a perdu de l'argent"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "erp",
+        "typeProjetPreuve": {
+          "segmentId": "S9",
+          "citation": "un vrai outil de gestion, un ERP adapté à notre métier"
+        },
+        "resume": "Morvan Agencement veut un ERP adapté au sur-mesure, du devis à la facture avec la fabrication au milieu, pour arrêter les ressaisies et connaître la marge réelle par affaire."
+      }
+    },
+    {
+      "apresSegment": 13,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "concurrence",
+            "status": "obtenu",
+            "valeur": "Deux ERP pour l'industrie du bois (faits pour la série) et un ERP généraliste à paramétrer proposé par un autre prestataire",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S11",
+                "citation": "on a vu deux ERP pour l'industrie du bois"
+              },
+              {
+                "segmentId": "S11",
+                "citation": "un autre prestataire nous a proposé de paramétrer un ERP généraliste"
+              }
+            ]
+          },
+          {
+            "fieldId": "existant",
+            "status": "obtenu",
+            "valeur": "Comptabilité chez l'expert-comptable, Excel pour les devis et les affaires, logiciel de dessin, planning sur tableau blanc",
+            "items": [
+              {
+                "nom": "Logiciel de comptabilité",
+                "details": "chez l'expert-comptable",
+                "attributs": []
+              },
+              {
+                "nom": "Excel",
+                "details": "devis et suivi des affaires",
+                "attributs": []
+              },
+              {
+                "nom": "Logiciel de dessin",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Tableau blanc",
+                "details": "planning de l'atelier",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S13",
+                "citation": "Excel pour les devis et le suivi des affaires"
+              },
+              {
+                "segmentId": "S13",
+                "citation": "le planning de l'atelier, c'est un grand tableau blanc"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 16,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "processus",
+            "status": "obtenu",
+            "valeur": "Relevé et devis, signature avec acompte de 30 %, achats matières, fabrication, pose, facture du solde (situations sur les gros chantiers)",
+            "items": [
+              {
+                "nom": "Devis",
+                "details": "matières, heures d'atelier et de pose",
+                "attributs": []
+              },
+              {
+                "nom": "Acompte",
+                "details": "30 % à la signature",
+                "attributs": []
+              },
+              {
+                "nom": "Achats matières",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Fabrication",
+                "details": "fiches atelier",
+                "attributs": []
+              },
+              {
+                "nom": "Pose",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Facturation",
+                "details": "solde ou situations",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S15",
+                "citation": "Le client signe et verse un acompte de trente pour cent"
+              },
+              {
+                "segmentId": "S16",
+                "citation": "on commande les matières aux fournisseurs, on lance la fabrication"
+              },
+              {
+                "segmentId": "S16",
+                "citation": "on facture le solde à la réception"
+              }
+            ]
+          },
+          {
+            "fieldId": "erp_facturation",
+            "status": "obtenu",
+            "valeur": "Devis signé, acompte de 30 %, solde à la réception, situations intermédiaires sur les gros chantiers",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S15",
+                "citation": "verse un acompte de trente pour cent"
+              },
+              {
+                "segmentId": "S16",
+                "citation": "parfois avec des situations intermédiaires sur les gros chantiers"
+              }
+            ]
+          },
+          {
+            "fieldId": "modules",
+            "status": "partiel",
+            "valeur": "Devis, achats, fabrication, facturation",
+            "items": [
+              {
+                "nom": "Devis",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Achats",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Fabrication",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Facturation",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S16",
+                "citation": "on commande les matières aux fournisseurs, on lance la fabrication"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 21,
+      "patch": {
+        "nouveauxChamps": [
+          {
+            "id": "pointage_atelier",
+            "label": "Pointage des heures atelier",
+            "description": "Comment les compagnons saisissent leur temps passé par ordre de fabrication",
+            "groupe": "fonctionnel",
+            "type": "texte"
+          }
+        ],
+        "updates": [
+          {
+            "fieldId": "entites",
+            "status": "obtenu",
+            "valeur": "Client, affaire, devis, lot, ordre de fabrication, pointage, article",
+            "items": [
+              {
+                "nom": "Affaire",
+                "details": "",
+                "attributs": [
+                  "client",
+                  "chargé d'affaires",
+                  "marge prévue",
+                  "marge réelle"
+                ]
+              },
+              {
+                "nom": "Devis",
+                "details": "",
+                "attributs": [
+                  "client",
+                  "affaire",
+                  "lots",
+                  "marge"
+                ]
+              },
+              {
+                "nom": "Lot",
+                "details": "",
+                "attributs": [
+                  "matières",
+                  "heures d'atelier",
+                  "heures de pose"
+                ]
+              },
+              {
+                "nom": "Ordre de fabrication",
+                "details": "",
+                "attributs": [
+                  "affaire",
+                  "lot",
+                  "plans",
+                  "liste des pièces",
+                  "poste de travail",
+                  "date prévue",
+                  "temps réel"
+                ]
+              },
+              {
+                "nom": "Pointage",
+                "details": "",
+                "attributs": [
+                  "compagnon",
+                  "ordre de fabrication",
+                  "heures"
+                ]
+              },
+              {
+                "nom": "Client",
+                "details": "",
+                "attributs": [
+                  "nom",
+                  "contact"
+                ]
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S18",
+                "citation": "Chaque devis a un client, une affaire, des lots"
+              },
+              {
+                "segmentId": "S18",
+                "citation": "les matières, les heures d'atelier, les heures de pose et la marge"
+              },
+              {
+                "segmentId": "S20",
+                "citation": "L'affaire, le lot, les plans, la liste des pièces à débiter, le poste de travail"
+              }
+            ]
+          },
+          {
+            "fieldId": "pointage_atelier",
+            "status": "obtenu",
+            "valeur": "Aujourd'hui sur papier ; souhait de pointer sur tablette par ordre de fabrication pour comparer prévu et réel",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S20",
+                "citation": "Les gars pointent leurs heures sur papier aujourd'hui"
+              },
+              {
+                "segmentId": "S21",
+                "citation": "qu'ils pointent sur une tablette à l'atelier, par ordre de fabrication"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 23,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "erp_depots",
+            "status": "obtenu",
+            "valeur": "Deux dépôts (atelier et entrepôt) ; panneaux, stratifiés, quincaillerie ; inventaire annuel, ruptures fréquentes",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S23",
+                "citation": "On a deux dépôts, l'atelier et un petit entrepôt à côté"
+              },
+              {
+                "segmentId": "S23",
+                "citation": "on est souvent en rupture sur des références courantes"
+              }
+            ]
+          },
+          {
+            "fieldId": "entites",
+            "status": "obtenu",
+            "valeur": "Client, affaire, devis, lot, ordre de fabrication, pointage, article de stock",
+            "items": [
+              {
+                "nom": "Affaire",
+                "details": "",
+                "attributs": [
+                  "client",
+                  "chargé d'affaires",
+                  "marge prévue",
+                  "marge réelle"
+                ]
+              },
+              {
+                "nom": "Devis",
+                "details": "",
+                "attributs": [
+                  "client",
+                  "affaire",
+                  "lots",
+                  "marge"
+                ]
+              },
+              {
+                "nom": "Lot",
+                "details": "",
+                "attributs": [
+                  "matières",
+                  "heures d'atelier",
+                  "heures de pose"
+                ]
+              },
+              {
+                "nom": "Ordre de fabrication",
+                "details": "",
+                "attributs": [
+                  "affaire",
+                  "lot",
+                  "plans",
+                  "liste des pièces",
+                  "poste de travail",
+                  "date prévue",
+                  "temps réel"
+                ]
+              },
+              {
+                "nom": "Pointage",
+                "details": "",
+                "attributs": [
+                  "compagnon",
+                  "ordre de fabrication",
+                  "heures"
+                ]
+              },
+              {
+                "nom": "Article",
+                "details": "",
+                "attributs": [
+                  "panneau",
+                  "stratifié",
+                  "quincaillerie",
+                  "dépôt",
+                  "stock"
+                ]
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S23",
+                "citation": "On a un stock de panneaux, de stratifiés et de quincaillerie"
+              }
+            ]
+          },
+          {
+            "fieldId": "modules",
+            "status": "obtenu",
+            "valeur": "Devis (ouvrages types), achats, fabrication et pointage, stock multi-dépôts, facturation",
+            "items": [
+              {
+                "nom": "Devis",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Achats",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Fabrication",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Stock",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Facturation",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S18",
+                "citation": "une bibliothèque d'ouvrages types pour aller plus vite"
+              },
+              {
+                "segmentId": "S23",
+                "citation": "On a un stock de panneaux"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 25,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "roles",
+            "status": "obtenu",
+            "valeur": "Chargés d'affaires, administration et achats, chef d'atelier, compagnons, gérant",
+            "items": [
+              {
+                "nom": "Chargé d'affaires",
+                "details": "",
+                "attributs": [
+                  "devis",
+                  "suivi des affaires"
+                ]
+              },
+              {
+                "nom": "Administration / achats",
+                "details": "",
+                "attributs": [
+                  "achats",
+                  "facturation"
+                ]
+              },
+              {
+                "nom": "Chef d'atelier",
+                "details": "",
+                "attributs": [
+                  "planification"
+                ]
+              },
+              {
+                "nom": "Compagnon",
+                "details": "",
+                "attributs": [
+                  "pointage"
+                ]
+              },
+              {
+                "nom": "Gérant",
+                "details": "",
+                "attributs": [
+                  "pilotage"
+                ]
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S25",
+                "citation": "Les quatre chargés d'affaires pour les devis et le suivi de leurs affaires"
+              },
+              {
+                "segmentId": "S25",
+                "citation": "le chef d'atelier pour la planification, les compagnons pour le pointage"
+              }
+            ]
+          },
+          {
+            "fieldId": "volume_utilisateurs",
+            "status": "obtenu",
+            "valeur": "Une quarantaine d'utilisateurs avec l'atelier",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S25",
+                "citation": "Ça fait une quarantaine d'utilisateurs avec l'atelier"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 28,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "indicateurs",
+            "status": "obtenu",
+            "valeur": "Marge par affaire prévue et réelle, carnet de commandes, charge atelier, factures clients en retard",
+            "items": [
+              {
+                "nom": "Marge par affaire",
+                "details": "prévue / réelle",
+                "attributs": []
+              },
+              {
+                "nom": "Carnet de commandes",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Charge de l'atelier",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Factures en retard",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S27",
+                "citation": "La marge par affaire, prévue et réelle"
+              },
+              {
+                "segmentId": "S27",
+                "citation": "La charge de l'atelier sur les prochaines semaines"
+              }
+            ]
+          },
+          {
+            "fieldId": "ecrans_prioritaires",
+            "status": "obtenu",
+            "valeur": "Tableau de bord du gérant et planning de l'atelier par semaine et par poste",
+            "items": [
+              {
+                "nom": "Tableau de bord du gérant",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Planning de l'atelier",
+                "details": "par semaine et par poste",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S28",
+                "citation": "il faut un planning de l'atelier par semaine, avec les ordres de fabrication par poste"
+              }
+            ]
+          },
+          {
+            "fieldId": "objectifs",
+            "status": "obtenu",
+            "valeur": "Supprimer les ressaisies, connaître la marge réelle par affaire, planifier l'atelier, éviter les ruptures",
+            "items": [
+              {
+                "nom": "Supprimer les ressaisies",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Marge réelle par affaire",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Planifier l'atelier",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Éviter les ruptures",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S7",
+                "citation": "on ressaisit tout pour faire les commandes fournisseurs"
+              },
+              {
+                "segmentId": "S27",
+                "citation": "La marge par affaire, prévue et réelle"
+              }
+            ]
+          },
+          {
+            "fieldId": "acces",
+            "status": "obtenu",
+            "valeur": "Bureau pour les chargés d'affaires et l'administration, tablette à l'atelier pour le pointage",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S21",
+                "citation": "qu'ils pointent sur une tablette à l'atelier"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 31,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "integrations",
+            "status": "obtenu",
+            "valeur": "Export comptable standard vers l'expert-comptable ; import des listes de pièces du logiciel de dessin (bonus)",
+            "items": [
+              {
+                "nom": "Comptabilité",
+                "details": "export standard",
+                "attributs": []
+              },
+              {
+                "nom": "Logiciel de dessin",
+                "details": "listes de pièces, en bonus",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S30",
+                "citation": "Il faut exporter les factures et les achats vers la comptabilité"
+              },
+              {
+                "segmentId": "S30",
+                "citation": "récupérer les listes de pièces depuis le logiciel de dessin"
+              }
+            ]
+          },
+          {
+            "fieldId": "erp_compta",
+            "status": "obtenu",
+            "valeur": "Comptabilité tenue par l'expert-comptable, export comptable standard suffisant",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S30",
+                "citation": "il nous a dit qu'un export comptable standard suffisait"
+              }
+            ]
+          },
+          {
+            "fieldId": "reprise_donnees",
+            "status": "obtenu",
+            "valeur": "Trois ans de devis sous Excel : récupérer au moins les clients et les ouvrages types",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S31",
+                "citation": "trois ans d'historique de devis sous Excel"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 35,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "delai",
+            "status": "obtenu",
+            "valeur": "Devis et facturation en mars, fabrication et stock à l'été",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S33",
+                "citation": "démarrer avec les devis et la facturation en mars"
+              },
+              {
+                "segmentId": "S33",
+                "citation": "La fabrication et le stock pourraient suivre à l'été"
+              }
+            ]
+          },
+          {
+            "fieldId": "budget",
+            "status": "obtenu",
+            "valeur": "80 k€ maximum, éventuellement en deux phases, avec une aide régionale possible",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S35",
+                "citation": "On s'est fixé quatre-vingts mille euros maximum pour l'ensemble"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 39,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "decideurs",
+            "status": "obtenu",
+            "valeur": "Thomas Morvan décide, avec l'avis d'Élodie Garnier et du chef d'atelier ; l'expert-comptable regarde la facturation",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S37",
+                "citation": "c'est moi qui décide, mais je veux l'avis d'Élodie et du chef d'atelier"
+              }
+            ]
+          },
+          {
+            "fieldId": "criteres",
+            "status": "obtenu",
+            "valeur": "Adapté au sur-mesure et simple, adoption par l'atelier, interlocuteur proche qui comprend le métier",
+            "items": [
+              {
+                "nom": "Adapté au sur-mesure",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Adoption par l'atelier",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Interlocuteur proche",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S38",
+                "citation": "que ce soit adapté au sur-mesure, pas une usine à gaz"
+              },
+              {
+                "segmentId": "S38",
+                "citation": "Que l'atelier l'adopte"
+              }
+            ]
+          },
+          {
+            "fieldId": "contraintes",
+            "status": "obtenu",
+            "valeur": "Wifi faible à l'atelier : le pointage doit fonctionner avec une connexion moyenne",
+            "items": [
+              {
+                "nom": "Connexion faible à l'atelier",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S39",
+                "citation": "le wifi à l'atelier n'est pas terrible"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 41,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "prochaine_etape",
+            "status": "obtenu",
+            "valeur": "Second rendez-vous à l'atelier mardi ou jeudi de la semaine prochaine",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S41",
+                "citation": "venez à l'atelier, mardi ou jeudi de la semaine prochaine"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    }
+  ]
+}

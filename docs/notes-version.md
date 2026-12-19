@@ -1,4 +1,4 @@
-## AutoBuild 0.4.1
+## AutoBuild 0.5.0
 
 Maquette sur mesure générée pendant le rendez-vous prospect.
 
@@ -21,6 +21,20 @@ L'application n'est pas encore signée par un certificat payant : le système af
   Si macOS refuse (« impossible de vérifier le développeur ») : Réglages Système → Confidentialité et sécurité → en bas,
   *Ouvrir quand même* à côté d'AutoBuild. Si le message dit « endommagé », ouvrir le Terminal et taper :
   `xattr -cr /Applications/AutoBuild.app`
+
+### Nouveautés de la version 0.5
+
+- **Mode démo, avec Claude qui code pour de vrai** : 4 faux rendez-vous visio commercial–prospect (extranet client
+  d'un négociant en matériaux, intranet d'un réseau de cliniques, ERP d'une menuiserie industrielle, application de
+  chantiers). Pendant la démo, l'écran montre côte à côte la conversation, **ce que fait Claude** (ce qu'il note dans
+  le brief, les fichiers qu'il lit et écrit avec un extrait du code, la compilation, chaque nouvelle version) et la
+  maquette qui se construit.
+  - **Claude code en direct** : vitesse ×1 imposée (temps réel), Claude travaille vraiment. La démo est enregistrée.
+  - **Rediffusion** : rejoue une démo déjà codée de ×1 à ×20, sans appel à Claude.
+  - **Aperçu sans IA** : pour découvrir l'interface sans rien configurer.
+- **Connecter Claude Code** (Paramètres, ou *Claude Code* en bas du menu) : tutoriel en 3 étapes avec la commande
+  d'installation officielle à copier ou à lancer dans le terminal en un clic, la connexion à votre compte Claude, puis
+  le test. Un voyant dans le menu indique si Claude Code est connecté.
 
 ### Nouveautés de la version 0.4.1
 
@@ -57,21 +71,20 @@ précédentes (0.3.0).
 
 ### Essayer, dans l'ordre
 
-1. **La démonstration, sans rien configurer** : au premier lancement, *Lancer la démonstration* (ou *Mode démo* dans le menu) → choisissez la
-   vitesse (×10 ou ×20) → *Lancer la démonstration*. L'interface disparaît, le widget apparaît en haut à droite et se
-   remplit au fil du faux rendez-vous (entreprise fictive de travaux publics). Essayez la pastille (bouton –) et le
-   retour à l'interface. À la fin, *Terminer* → *Terminer et montrer la maquette* : elle s'ouvre en plein écran
-   (Échap pour sortir). Vous arrivez ensuite sur la fiche du rendez-vous : parcourez Brief, Transcription, Maquette, Compte rendu.
-2. **Avec Claude** (Paramètres → *Accès à l'IA*), au choix :
-   - **Claude Code installé (votre abonnement)** : installez Claude Code si ce n'est pas fait
-     (https://code.claude.com), ouvrez un terminal, tapez `claude`, puis `/login` avec votre compte Claude.
-     Dans AutoBuild : *Claude Code installé* → *Tester la connexion* → « Connecté ».
-     AutoBuild utilise votre Claude Code tel quel, avec sa propre connexion : il ne lit ni ne stocke aucun identifiant.
-   - **Clé API Anthropic** : à créer sur https://console.anthropic.com, à coller dans *Clé API Anthropic*.
+1. **La démonstration, sans rien configurer** : au premier lancement, *Choisir une démonstration* (ou *Mode démo* dans
+   le menu) → *Lancer* sur un scénario → *Aperçu sans IA*, vitesse ×10 ou ×20 → *Lancer la démonstration*.
+   La conversation, le journal et la maquette s'affichent côte à côte ; *Widget* montre le widget d'un vrai appel
+   (essayez la pastille, bouton –). À la fin, *Plein écran* ouvre la maquette (Échap pour sortir), puis *Voir la fiche
+   du rendez-vous* : parcourez Brief, Transcription, Maquette, Compte rendu.
+2. **Avec Claude** :
+   - **Claude Code (votre abonnement)** : Paramètres → *Connecter Claude Code* → suivez les 3 étapes (installer,
+     se connecter, *Tester la connexion* → « Connecté »). AutoBuild utilise votre Claude Code tel quel, avec sa propre
+     connexion : il ne lit ni ne stocke aucun identifiant.
+   - **Clé API Anthropic** : à créer sur https://console.anthropic.com, à coller dans Paramètres → *Accès à l'IA*.
 
-   Relancez une démonstration (*Mode démo* dans le menu) : la maquette est alors
-   **codée sur mesure par Claude** pendant le faux rendez-vous (vitesse ×1 ou ×5 conseillée, et « Rempli par l'IA »
-   pour voir aussi le brief rempli par l'IA).
+   Lancez ensuite une démo en mode **Claude code en direct** (×1, environ 8 à 10 minutes) : suivez Claude qui code
+   la maquette au fil de la conversation. Une fois terminée, la même démo se **rediffuse** de ×1 à ×20 sans
+   consommer d'appels Claude.
 3. **Un vrai rendez-vous** : ajoutez une clé **Gemini** (gratuite sur https://aistudio.google.com, menu *Get API key*)
    pour la transcription. Testez le son dans Paramètres → *Audio et transcription*. Créez un rendez-vous (*Nouveau rendez-vous*,
    avec le site du prospect), puis *Démarrer l'écoute* : vérifiez que les deux niveaux bougent, cochez l'accord du

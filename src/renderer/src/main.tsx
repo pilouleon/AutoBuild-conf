@@ -7,6 +7,7 @@ import { AppContext, type Ctx, type Keys, isLive, prospectOf, useAppData, useOnc
 import { dateCourte } from './lib/format'
 import { type Route, go, useRoute } from './lib/router'
 import { Accueil } from './pages/Accueil'
+import { DemoLive } from './pages/DemoLive'
 import { EnCours } from './pages/EnCours'
 import { Lancement } from './pages/Lancement'
 import { Preparation } from './pages/Preparation'
@@ -69,8 +70,9 @@ function App() {
   }
   const demo = async (scenarioId?: string) => {
     if (isLive(ctx.live)) return showToast('Un rendez-vous est déjà en cours : terminez-le avant de lancer la démonstration.', true)
-    const id = scenarioId ?? ctx.scenarios[0]?.id
-    if (!id) return showToast('Scénario de démonstration introuvable.', true)
+    // Sans scénario précis : on ouvre la liste des faux rendez-vous pour choisir.
+    if (!scenarioId) return go({ page: 'parametres', section: 'demo' })
+    const id = scenarioId
     const rdv = await window.autobuild.createDemoRdv(id)
     go({ page: 'rdv', id: rdv.id })
     start(rdv.id)
@@ -134,6 +136,7 @@ function screen(route: Route, ctx: Ctx, a: ScreenActions): { crumbs: Crumb[]; co
         { label: `${p?.nom ?? ''} · ${dateCourte(rdv.debut)}`, to: { page: 'rdv', id: rdv.id } }
       ]
       const reprise = (r: Rdv) => () => a.newRdv({ prospectId: r.prospectId, repriseDe: r.id })
+      if (live.rdvId === rdv.id && live.simulation && (isLive(live) || live.phase === 'termine')) return { crumbs: [...base, { label: 'Démonstration' }], content: <DemoLive live={live} /> }
       if (live.rdvId === rdv.id && isLive(live)) return { crumbs: [...base, { label: 'En cours' }], content: <EnCours live={live} /> }
       if (rdv.statut === 'termine') {
         const tabs = { synthese: 'Synthèse', brief: 'Brief', transcription: 'Transcription', maquette: 'Maquette', 'compte-rendu': 'Compte rendu' }

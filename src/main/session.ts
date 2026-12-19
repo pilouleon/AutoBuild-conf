@@ -8,15 +8,16 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import { applyPatch, applySiteInfo, setManualField } from '@shared/brief/merge'
-import { emptyBrief, normalizeBrief } from '@shared/brief/schema'
+import { emptyBrief, getField, normalizeBrief } from '@shared/brief/schema'
 import { guessProjectType } from '@shared/catalog'
 import { slugify } from '@shared/mockup/baseline'
 import type { AppConfig } from '@shared/mockup/types'
-import type { Brand, KeysStatus, LogEntry, LogLevel, MaquettePage, NouveauRdvInput, PreparationEtape, Rdv, SessionState, Settings, Speaker, TranscriptSegment } from '@shared/types'
+import type { Brand, DemoMode, GenerationState, JournalEntry, KeysStatus, LogEntry, LogLevel, MaquettePage, NouveauRdvInput, PreparationEtape, Rdv, RediffusionInfo, SessionState, Settings, Speaker, TranscriptSegment } from '@shared/types'
 import { claudeCodeSiteAnalyzer, claudeSiteAnalyzer, geminiSiteAnalyzer } from './brand/analyze'
 import { type ExtractOptions, extractBrand } from './brand/extract'
 import { type BriefProviderImpl, ClaudeBriefProvider, ClaudeCodeBriefProvider, GeminiBriefProvider, ScenarioBriefProvider } from './brief/providers'
 import { type ClaudeCli, findClaudeCli } from './claude-code/cli'
+import { Recorder, type Recording, RediffusionStore, Replayer } from './demo/rediffusion'
 import { Generator, type GeneratorDeps } from './generator/generator'
 import { PreviewServer } from './generator/preview'
 import { type LoadedTemplate, listTemplates, selectTemplate } from './generator/templates'
@@ -41,6 +42,7 @@ export interface SessionDeps {
 }
 
 const MAX_LOGS = 300
+const MAX_JOURNAL = 600
 /** Niveau audio au-dessus duquel on considère qu'il y a du son. */
 const SOUND = 0.02
 
@@ -55,7 +57,8 @@ export function initialState(): SessionState {
     briefStatus: { running: false, runs: 0, rejected: 0, provider: '' },
     transcription: { mode: 'tronçons', status: 'arret', levels: { commercial: 0, prospect: 0 } },
     generation: { status: 'inactif', agentOwnsApp: false, steps: [], versions: [] },
-    logs: []
+    logs: [],
+    journal: []
   }
 }
 
@@ -86,17 +89,32 @@ export class Session {
   private viewer?: { rdvId: string; preview: PreviewServer; url: string }
   private lastSound: Record<Speaker, number> = { commercial: 0, prospect: 0 }
   private lastSegmentAt = 0
+  /** Démo en direct : enregistrement pour la rediffusion. */
+  private recorder?: Recorder
+  /** Rediffusion en cours. */
+  private replayer?: Replayer
+  private replayRec?: Recording
+  readonly rediffusions: RediffusionStore
 
   constructor(private deps: SessionDeps) {
-    this.generator = new Generator(this.generatorDeps((g) => {
-      this.state.generation = g
-      this.emit()
-    }, (m, l) => this.log('generation', m, l ?? 'info')))
+    this.rediffusions = new RediffusionStore(join(deps.dataDir, 'rediffusions'))
+    this.generator = new Generator(
+      this.generatorDeps(
+        (g) => {
+          this.state.generation = g
+          this.recorder?.generation(g)
+          this.emit()
+        },
+        (m, l) => this.log('generation', m, l ?? 'info'),
+        (e) => this.journal(e)
+      )
+    )
   }
 
-  private generatorDeps(onState: GeneratorDeps['onState'], log: GeneratorDeps['log']): GeneratorDeps {
+  private generatorDeps(onState: GeneratorDeps['onState'], log: GeneratorDeps['log'], journal?: GeneratorDeps['journal']): GeneratorDeps {
     const deps = this.deps
     return {
+      journal,
       templates: () => this.templates(),
       workspacesDir: () => deps.settings().workspacesDir,
       agentConfig: () => {
@@ -180,6 +198,14 @@ export class Session {
 
   log(source: LogEntry['source'], message: string, level: LogLevel = 'info'): void {
     this.state.logs = [...this.state.logs, { at: Date.now(), level, source, message }].slice(-MAX_LOGS)
+    this.recorder?.log({ level, source, message })
+    this.emit()
+  }
+
+  /** Ajoute une ligne au journal de Claude (affiché en direct, enregistré pour la rediffusion). */
+  journal(e: Omit<JournalEntry, 'at'>): void {
+    this.state.journal = [...this.state.journal, { at: Date.now(), ...e }].slice(-MAX_JOURNAL)
+    this.recorder?.journal(e)
     this.emit()
   }
 
@@ -353,7 +379,7 @@ export class Session {
 
   // ── 2. Rendez-vous en direct ───────────────────────────────────
   /** Ouvre un rendez-vous pour le direct : préparation si besoin, maquette rouverte, preview démarrée. */
-  async open(rdvId: string, opts: { speed?: number } = {}): Promise<void> {
+  async open(rdvId: string, opts: { speed?: number; mode?: DemoMode } = {}): Promise<void> {
     const live = this.state.phase !== 'inactif' && this.state.phase !== 'termine'
     if (live && this.state.rdvId === rdvId) return
     if (live) throw new Error('Un autre rendez-vous est en cours : terminez-le avant d’en lancer un nouveau.')
@@ -382,7 +408,9 @@ export class Session {
     }
     if (rdv.scenarioId) {
       this.scenario = loadScenario(join(this.deps.scenariosRoot, rdv.scenarioId))
-      this.state.simulation = { scenarioId: rdv.scenarioId, speed: opts.speed ?? 1 }
+      const rec = this.rediffusions.list(rdv.scenarioId)[0]
+      const mode: DemoMode = opts.mode ?? (rec ? 'rediffusion' : 'apercu')
+      this.state.simulation = { scenarioId: rdv.scenarioId, speed: mode === 'direct' ? 1 : (opts.speed ?? 1), mode, rediffusionId: mode === 'rediffusion' ? rec?.id : undefined }
     }
     this.secteur = rdv.secteur
     this.vocabulaire = rdv.vocabulaire ?? [this.state.prospect.nom]
@@ -404,6 +432,18 @@ export class Session {
     if (this.state.phase !== 'pret') throw new Error('Le rendez-vous n’est pas prêt.')
     const s = this.deps.settings()
     const keys = this.deps.keys()
+    const demo = this.scenario ? (this.state.simulation?.mode ?? 'apercu') : undefined
+    if (demo === 'direct') {
+      await this.refreshClaudeCli()
+      if (!this.claudeEngine()) throw new Error('Claude n’est pas connecté : ouvrez Paramètres › Connecter Claude Code.')
+      if (!s.generation.agentEnabled) throw new Error('La génération de la maquette par Claude est désactivée (Paramètres › Maquette).')
+    }
+    let recording: Recording | undefined
+    if (demo === 'rediffusion') {
+      const id = this.state.simulation?.rediffusionId
+      if (!id) throw new Error('Aucun enregistrement à rediffuser pour ce scénario : lancez d’abord la démo en direct avec Claude.')
+      recording = this.rediffusions.load(id)
+    }
     this.state.startedAt = Date.now()
     this.state.phase = 'ecoute'
     this.state.pause = false
@@ -414,7 +454,15 @@ export class Session {
       this.deps.store.updateRdv(this.state.rdvId, (r) => {
         r.statut = 'en_cours'
         r.startedAt = this.state.startedAt
+        if (demo) {
+          r.demoMode = demo
+          r.rediffusionId = recording?.info.id
+        }
       })
+    this.state.journal = []
+
+    // Démo rediffusée : tout vient de l'enregistrement, aucun appel à l'IA.
+    if (recording) return this.startReplay(recording)
 
     // Fournisseur du brief : celui choisi, sinon l'autre, sinon (démo) les patchs rejoués du scénario.
     await this.refreshClaudeCli()
@@ -422,8 +470,11 @@ export class Session {
     const claudeProvider = claude?.kind === 'api' ? new ClaudeBriefProvider(claude.key, s.models.claudeBrief, s.briefEffort) : claude ? new ClaudeCodeBriefProvider(claude.cli, s.models.claudeBrief, s.briefEffort, this.deps.dataDir) : undefined
     const geminiProvider = keys.gemini ? new GeminiBriefProvider(keys.gemini, s.models.geminiBrief) : undefined
     const chosen = s.briefProvider === 'claude' ? claudeProvider : geminiProvider
-    if (this.scenario && (!chosen || this.state.simulation?.briefRejoue)) {
-      this.briefProvider = new ScenarioBriefProvider(this.scenario)
+    if (demo === 'direct') {
+      // Démo en direct : c'est Claude qui remplit le brief (et qui code la maquette).
+      this.briefProvider = claudeProvider
+    } else if (demo === 'apercu' || (this.scenario && (!chosen || this.state.simulation?.briefRejoue))) {
+      this.briefProvider = this.scenario ? new ScenarioBriefProvider(this.scenario) : undefined
     } else {
       this.briefProvider = chosen ?? claudeProvider ?? geminiProvider
     }
@@ -432,11 +483,23 @@ export class Session {
 
     // Source du texte : scénario rejoué ou audio réel.
     if (this.scenario) {
-      const speed = this.state.simulation?.speed ?? 1
+      const speed = demo === 'direct' ? 1 : (this.state.simulation?.speed ?? 1)
+      if (this.state.simulation) this.state.simulation.speed = speed
+      this.generator.setDemoMode({ agent: demo === 'direct', replay: false })
+      if (demo === 'direct') {
+        this.recorder = new Recorder(this.scenario.id, this.state.startedAt)
+        this.recorder.brief(this.state.brief)
+        this.recorder.generation(this.state.generation)
+      }
       this.state.transcription = { ...this.state.transcription, status: 'simulation', mode: 'tronçons' }
-      this.player = new ScenarioPlayer(this.scenario, speed, (seg) => this.addSegment(seg), () => this.log('session', 'Fin de la conversation de démonstration.', 'info'))
+      this.player = new ScenarioPlayer(this.scenario, speed, (seg) => this.addSegment(seg), () => this.onConversationEnd())
       this.player.start()
-      this.log('session', `Démonstration « ${this.scenario.titre} » (vitesse ×${speed})`)
+      this.log('session', `Démonstration « ${this.scenario.titre} » (${demo === 'direct' ? 'en direct avec Claude, temps réel' : `aperçu sans IA, vitesse ×${speed}`})`)
+      this.journal(
+        demo === 'direct'
+          ? { type: 'info', texte: `Démo en direct : la conversation est rejouée en temps réel. Claude remplit le brief (${this.briefProvider?.name ?? 'Claude'}) et code la maquette.` }
+          : { type: 'info', texte: `Aperçu sans IA (×${speed}) : brief rejoué tel qu’une IA l’aurait rempli, maquette de base sans Claude.` }
+      )
     } else if (process.env.AUTOBUILD_TRANSCRIPTION_TEST === '1') {
       // Test de la chaîne audio sans clé : chaque tronçon reçu devient un segment « technique ».
       this.transcriber = {
@@ -481,6 +544,65 @@ export class Session {
     this.briefTimer = setInterval(() => void this.runBrief(), interval)
     this.alertTimer = setInterval(() => this.checkAlerts(), 3000)
     this.emit(true)
+  }
+
+  /** Rediffusion d'une démo enregistrée : répliques, brief, journal et versions de la maquette rejoués. */
+  private startReplay(rec: Recording): void {
+    const speed = Math.max(1, this.state.simulation?.speed ?? 1)
+    this.replayRec = rec
+    this.generator.setDemoMode({ agent: false, replay: true })
+    this.generator.importSnapshots(this.rediffusions.snapshotsDir(rec.info.id))
+    this.briefProvider = undefined
+    this.state.briefStatus.provider = 'Rediffusion'
+    this.state.transcription = { ...this.state.transcription, status: 'simulation', mode: 'tronçons' }
+    this.replayer = new Replayer(rec, speed, {
+      segment: (seg) => this.addSegment(seg),
+      brief: (b) => {
+        this.state.brief = normalizeBrief(b)
+        this.emit()
+      },
+      journal: (e) => this.journal(e),
+      generation: (g) => this.generator.applyReplayState(g),
+      log: (l) => this.log(l.source, l.message, l.level),
+      finConversation: () => {
+        if (this.state.simulation) this.state.simulation.conversationFinie = true
+        this.emit()
+      },
+      end: () => void this.finish()
+    })
+    const date = new Date(rec.info.creeLe).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+    this.log('session', `Rediffusion ×${speed} de la démo en direct du ${date}`)
+    this.journal({ type: 'info', texte: `Rediffusion ×${speed} de la démo en direct du ${date} : tout ce que Claude a fait est rejoué, sans nouvel appel à l’IA.` })
+    this.replayer.start()
+    this.emit(true)
+  }
+
+  /** Fin de la conversation rejouée : la maquette se termine, puis la démo se clôt d'elle-même. */
+  private onConversationEnd(): void {
+    this.log('session', 'Fin de la conversation de démonstration.', 'info')
+    if (this.state.simulation) this.state.simulation.conversationFinie = true
+    this.recorder?.finConversation()
+    this.journal({ type: 'info', texte: this.recorder ? 'Fin de la conversation : Claude termine la maquette (étape en cours puis finition).' : 'Fin de la conversation.' })
+    if (this.state.phase === 'ecoute') void this.finish().catch((err: Error) => this.log('session', `Fin de la démo impossible : ${err.message}`, 'error'))
+  }
+
+  listRediffusions(scenarioId?: string): RediffusionInfo[] {
+    return this.rediffusions.list(scenarioId)
+  }
+
+  deleteRediffusion(id: string): void {
+    this.rediffusions.delete(id)
+  }
+
+  /** Démo : mode et vitesse choisis au lancement (×1 imposé quand Claude code en direct). */
+  setDemoOptions(mode: DemoMode, speed: number, rediffusionId?: string): void {
+    const sim = this.state.simulation
+    if (!sim) return
+    sim.mode = mode
+    sim.speed = mode === 'direct' ? 1 : Math.min(20, Math.max(1, Math.round(speed)))
+    sim.rediffusionId = mode === 'rediffusion' ? (rediffusionId ?? this.rediffusions.list(sim.scenarioId)[0]?.id) : undefined
+    sim.briefRejoue = mode === 'apercu'
+    this.emit()
   }
 
   /** Audio du renderer : un tronçon WAV (mode tronçons). */
@@ -539,6 +661,7 @@ export class Session {
   private addSegment(raw: RawSegment): void {
     if (this.state.pause) return
     this.lastSegmentAt = Date.now()
+    this.recorder?.segment(raw)
     const seg: TranscriptSegment = { id: `S${++this.segCounter}`, ...raw }
     const list = [...this.state.transcript, seg].sort((a, b) => a.startMs - b.startMs)
     this.state.transcript = list
@@ -554,6 +677,8 @@ export class Session {
     const newIds = segments.filter((s) => Number(s.id.slice(1)) > this.lastBriefSegmentCount).map((s) => s.id)
     const count = segments.length
     this.state.briefStatus = { ...this.state.briefStatus, running: true }
+    const ia = !(this.briefProvider instanceof ScenarioBriefProvider)
+    if (ia) this.journal({ type: 'brief', texte: `${this.briefProvider.name} lit ${newIds.length > 1 ? `les ${newIds.length} nouvelles répliques` : 'la nouvelle réplique'} pour compléter le brief` })
     this.emit()
     this.briefAbort = new AbortController()
     this.briefRunning = (async () => {
@@ -568,16 +693,37 @@ export class Session {
         if (report.champsAjoutes.length) this.log('brief', `Nouvelles infos à obtenir : ${report.champsAjoutes.join(', ')}`, 'info')
         for (const r of report.rejected) this.log('brief', `Ignoré : ${r.fieldId} (${r.raison})`, 'warn')
         if (report.typeProjetChange) this.log('brief', `Type de projet identifié : ${brief.typeProjet}`, 'success')
+        this.journalBrief(brief, report, ia, (Date.now() - t0) / 1000)
+        this.recorder?.brief(brief)
         this.generator.onBrief(brief, this.secteur)
       } catch (err) {
         this.state.briefStatus = { ...this.state.briefStatus, running: false, lastError: (err as Error).message }
-        if (!this.briefAbort?.signal.aborted) this.log('brief', `Mise à jour du brief impossible : ${(err as Error).message}`, 'error')
+        if (!this.briefAbort?.signal.aborted) {
+          this.log('brief', `Mise à jour du brief impossible : ${(err as Error).message}`, 'error')
+          this.journal({ type: 'erreur', texte: `Brief : ${(err as Error).message}` })
+        }
       } finally {
         this.briefRunning = undefined
         this.emit()
       }
     })()
     return this.briefRunning
+  }
+
+  /** Ce que Claude a noté dans le brief, ligne par ligne, pour le journal. */
+  private journalBrief(brief: SessionState['brief'], report: ReturnType<typeof applyPatch>['report'], ia: boolean, secondes: number): void {
+    const qui = ia ? 'Claude' : 'Brief rejoué'
+    if (report.typeProjetChange && brief.typeProjet) this.journal({ type: 'brief', texte: `${qui} identifie le type de projet : ${brief.typeProjet}` })
+    for (const id of report.accepted) {
+      const f = getField(id, brief)
+      const c = brief.champs[id]
+      const items = c?.items?.length ? `\n${c.items.map((i) => `• ${i.nom}${i.attributs?.length ? ` (${i.attributs.join(', ')})` : ''}`).join('\n')}` : ''
+      const preuve = c?.preuves?.find((p) => p.source === 'transcript')
+      this.journal({ type: 'brief', texte: `Noté : ${f?.label ?? id}`, detail: `${c?.valeur ?? ''}${items}${preuve ? `\n« ${preuve.citation} »${'segmentId' in preuve ? ` (${preuve.segmentId})` : ''}` : ''}`.trim() })
+    }
+    if (report.champsAjoutes.length) this.journal({ type: 'brief', texte: `${qui} ajoute à la checklist : ${report.champsAjoutes.join(', ')}` })
+    for (const r of report.rejected) this.journal({ type: 'info', texte: `Écarté : ${r.fieldId} (${r.raison})` })
+    if (ia && !report.accepted.length && !report.champsAjoutes.length) this.journal({ type: 'brief', texte: `Rien de nouveau pour le brief (${secondes.toFixed(0)} s)` })
   }
 
   private async stopListening(): Promise<void> {
@@ -587,6 +733,8 @@ export class Session {
     this.alertTimer = undefined
     this.player?.stop()
     this.player = undefined
+    this.replayer?.stop()
+    this.replayer = undefined
     if (this.transcriber) {
       await this.transcriber.stop().catch(() => {})
       this.transcriber = undefined
@@ -602,13 +750,32 @@ export class Session {
     const wasListening = this.state.phase === 'ecoute'
     this.state.phase = 'finalisation'
     this.emit(true)
-    if (wasListening) {
+    const replay = this.replayRec
+    if (replay) {
+      // Rediffusion arrêtée avant la fin : on passe directement à l'état final enregistré.
+      this.replayer?.flush()
+      await this.stopListening()
+      this.replayRec = undefined
+    } else if (wasListening) {
       await this.stopListening()
       await this.runBrief(true)
     }
     await this.generator.finalize()
     this.state.phase = 'termine'
     this.log('session', 'Maquette finalisée, prête à être montrée.', 'success')
+    if (this.recorder) {
+      this.journal({ type: 'info', texte: 'Démo terminée : elle est enregistrée et peut être rediffusée de ×1 à ×20.' })
+      try {
+        const rec = this.recorder.build({ brief: this.state.brief, generation: this.state.generation })
+        this.rediffusions.save(rec, this.generator.ws?.snapDir)
+        this.log('session', 'Démo enregistrée pour la rediffusion.', 'success')
+      } catch (err) {
+        this.log('session', `Enregistrement de la démo impossible : ${(err as Error).message}`, 'warn')
+      }
+      this.recorder = undefined
+    } else if (replay) {
+      this.journal({ type: 'info', texte: 'Fin de la rediffusion.' })
+    }
     this.persist()
     if (this.state.rdvId)
       this.deps.store.updateRdv(this.state.rdvId, (r) => {
@@ -632,6 +799,8 @@ export class Session {
     }
     if (this.state.rdvId && this.state.phase !== 'inactif') this.persist()
     await this.generator.stop()
+    this.recorder = undefined
+    this.replayRec = undefined
     this.scenario = undefined
     this.segCounter = 0
     this.secteur = undefined
@@ -659,7 +828,7 @@ export class Session {
   }
 
   setSimulationSpeed(speed: number): void {
-    if (this.state.simulation) this.state.simulation.speed = speed
+    if (this.state.simulation) this.state.simulation.speed = this.state.simulation.mode === 'direct' ? 1 : speed
     this.emit()
   }
 

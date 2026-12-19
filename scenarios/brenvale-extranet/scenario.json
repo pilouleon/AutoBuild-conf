@@ -1,0 +1,1193 @@
+{
+  "id": "brenvale-extranet",
+  "titre": "Brenvale — extranet clients (distribution de matériel électrique)",
+  "description": "Faux R1 d'environ 9 minutes en visio : un distributeur B2B de matériel électrique (3 dépôts, 1 400 clients installateurs) veut un espace client en ligne pour les commandes, les livraisons et les factures. Ton naturel de visio : son coupé, hésitations, deux interlocuteurs. Entreprise et personnes fictives.",
+  "typeProjet": "extranet",
+  "prospect": {
+    "nom": "Brenvale",
+    "url": "site/index.html",
+    "notes": "Demande entrante après un salon professionnel. Entreprise fictive pour la démonstration."
+  },
+  "interlocuteurs": [
+    {
+      "nom": "Sophie Marchetti",
+      "fonction": "Directrice commerciale"
+    },
+    {
+      "nom": "Julien Tessier",
+      "fonction": "Responsable du service clients (ADV)"
+    }
+  ],
+  "segments": [
+    {
+      "t": 0,
+      "d": 3,
+      "speaker": "commercial",
+      "text": "Bonjour Sophie, vous m'entendez bien ?"
+    },
+    {
+      "t": 5,
+      "d": 8,
+      "speaker": "prospect",
+      "text": "Oui, très bien. Attendez, je coupe la caméra deux secondes, ça rame un peu de mon côté… voilà, c'est mieux."
+    },
+    {
+      "t": 15,
+      "d": 6,
+      "speaker": "commercial",
+      "text": "Parfait. Merci de prendre ce créneau. Julien doit nous rejoindre, c'est ça ?"
+    },
+    {
+      "t": 23,
+      "d": 7,
+      "speaker": "prospect",
+      "text": "Oui, il finit un appel client, il arrive dans cinq minutes. On peut commencer sans lui."
+    },
+    {
+      "t": 32,
+      "d": 8,
+      "speaker": "commercial",
+      "text": "Très bien. Alors pour commencer, est-ce que vous pouvez me redire en quelques mots ce que fait Brenvale ?"
+    },
+    {
+      "t": 42,
+      "d": 16,
+      "speaker": "prospect",
+      "text": "Alors Brenvale, on est distributeur de matériel électrique pour les professionnels. Nos clients, ce sont des électriciens, des installateurs, des petites entreprises du bâtiment. On a trois dépôts, à Tours, Blois et Châteauroux, et on est quatre-vingt-dix personnes en tout."
+    },
+    {
+      "t": 59,
+      "d": 8,
+      "speaker": "prospect",
+      "text": "Et on travaille avec à peu près mille quatre cents clients actifs, dont la moitié commandent toutes les semaines."
+    },
+    {
+      "t": 69,
+      "d": 3,
+      "speaker": "commercial",
+      "text": "D'accord. Et vous, votre rôle ?"
+    },
+    {
+      "t": 74,
+      "d": 13,
+      "speaker": "prospect",
+      "text": "Je suis directrice commerciale. J'ai les trois chefs d'agence et l'équipe de commerciaux itinérants sous ma responsabilité. Et c'est moi qui porte le projet, avec Julien qui gère le service clients."
+    },
+    {
+      "t": 89,
+      "d": 8,
+      "speaker": "commercial",
+      "text": "Ok. Et qu'est-ce qui vous a amenés à nous contacter ? On s'était croisés sur le salon, mais racontez-moi."
+    },
+    {
+      "t": 99,
+      "d": 19,
+      "speaker": "prospect",
+      "text": "En fait le problème c'est le téléphone. Notre service clients passe ses journées à répondre aux mêmes questions : où en est ma commande, est-ce que c'est en stock, vous pouvez me renvoyer la facture. On a calculé, c'est à peu près soixante appels par jour juste pour ça."
+    },
+    {
+      "t": 119,
+      "d": 15,
+      "speaker": "prospect",
+      "text": "Et les clients, eux, ils veulent pouvoir commander le soir, après leur chantier, quand ils font leurs papiers. Aujourd'hui ils nous envoient des mails ou des photos de listes écrites à la main, et on ressaisit tout."
+    },
+    {
+      "t": 136,
+      "d": 6,
+      "speaker": "commercial",
+      "text": "Je vois tout à fait. Et vous avez déjà quelque chose en ligne aujourd'hui ?"
+    },
+    {
+      "t": 144,
+      "d": 18,
+      "speaker": "prospect",
+      "text": "Non, rien. On a le site vitrine, et derrière on a notre ERP de négoce qu'on a depuis douze ans. Tout est dedans, les articles, les prix, les stocks, les commandes, les factures. Mais c'est un outil interne, les clients n'y ont pas accès."
+    },
+    {
+      "t": 163,
+      "d": 13,
+      "speaker": "prospect",
+      "text": "Ce qu'on veut, c'est un espace client en ligne, un extranet si vous voulez, où chaque client se connecte et retrouve ses commandes, ses livraisons et ses factures, et peut recommander."
+    },
+    {
+      "t": 178,
+      "d": 4,
+      "speaker": "commercial",
+      "text": "Très clair. Ah, je crois que Julien vient d'arriver."
+    },
+    {
+      "t": 184,
+      "d": 6,
+      "speaker": "prospect",
+      "text": "Bonjour, Julien Tessier, je suis responsable du service clients, donc l'ADV. Désolé pour le retard."
+    },
+    {
+      "t": 192,
+      "d": 10,
+      "speaker": "commercial",
+      "text": "Aucun souci, bonjour Julien. Sophie m'expliquait le besoin d'espace client. Vous, au quotidien, qu'est-ce que vous voudriez que le client puisse faire tout seul ?"
+    },
+    {
+      "t": 204,
+      "d": 17,
+      "speaker": "prospect",
+      "text": "Alors d'abord suivre ses commandes, avec le statut : préparée, expédiée, livrée. Ensuite télécharger ses bons de livraison et ses factures. Et puis passer commande, ou refaire une commande à partir d'une ancienne, parce que les électriciens commandent souvent les mêmes références."
+    },
+    {
+      "t": 222,
+      "d": 7,
+      "speaker": "prospect",
+      "text": "Et voir la disponibilité en stock par dépôt, ça c'est vraiment la question numéro un au téléphone."
+    },
+    {
+      "t": 231,
+      "d": 5,
+      "speaker": "commercial",
+      "text": "D'accord. Et sur les prix, chaque client a ses conditions j'imagine ?"
+    },
+    {
+      "t": 238,
+      "d": 11,
+      "speaker": "prospect",
+      "text": "Oui, chaque client a ses propres tarifs négociés, avec des remises par famille de produits. Donc il faut qu'il voie ses prix à lui, pas le prix public."
+    },
+    {
+      "t": 250,
+      "d": 12,
+      "speaker": "prospect",
+      "text": "Et les gros clients nous demandent souvent des devis pour un chantier. Ce serait bien qu'ils puissent faire une demande de devis en ligne, et qu'un commercial la reprenne derrière."
+    },
+    {
+      "t": 264,
+      "d": 11,
+      "speaker": "commercial",
+      "text": "Ok, je note : commandes, livraisons, factures, stock, tarifs client et demandes de devis. Côté données, une commande, qu'est-ce qu'il y a dedans pour vous ?"
+    },
+    {
+      "t": 277,
+      "d": 16,
+      "speaker": "prospect",
+      "text": "Une commande, c'est un numéro, une date, le dépôt, l'adresse de livraison ou d'enlèvement, les lignes avec la référence, la quantité et le prix, et le statut. Souvent le client met aussi une référence de chantier, c'est important pour eux."
+    },
+    {
+      "t": 294,
+      "d": 11,
+      "speaker": "prospect",
+      "text": "Et pour les factures, il faut le montant, l'échéance, et si elle est payée ou pas. Les clients nous appellent aussi pour savoir ce qu'ils doivent."
+    },
+    {
+      "t": 307,
+      "d": 7,
+      "speaker": "commercial",
+      "text": "Très bien. Et dans une entreprise cliente, il y a plusieurs personnes qui se connecteraient ?"
+    },
+    {
+      "t": 316,
+      "d": 14,
+      "speaker": "prospect",
+      "text": "Oui. Typiquement le patron de l'entreprise, qui voit tout, les factures et les encours. Et ses chefs d'équipe, qui commandent mais qui ne doivent pas forcément voir les factures. Donc il faut des droits par utilisateur."
+    },
+    {
+      "t": 331,
+      "d": 9,
+      "speaker": "prospect",
+      "text": "Et chez nous, le service clients et les commerciaux doivent pouvoir voir l'espace d'un client, et valider les demandes de devis."
+    },
+    {
+      "t": 342,
+      "d": 6,
+      "speaker": "commercial",
+      "text": "D'accord. Ils se connecteraient plutôt depuis un ordinateur ou depuis le téléphone ?"
+    },
+    {
+      "t": 350,
+      "d": 13,
+      "speaker": "prospect",
+      "text": "Les deux. Les chefs d'équipe sont sur les chantiers, donc sur le téléphone. Le patron, c'est plutôt le soir sur l'ordinateur. Il faut que ça marche bien sur mobile, c'est indispensable."
+    },
+    {
+      "t": 365,
+      "d": 7,
+      "speaker": "commercial",
+      "text": "Ok. Et quand le client arrive sur son espace, qu'est-ce qu'il doit voir en premier ?"
+    },
+    {
+      "t": 374,
+      "d": 11,
+      "speaker": "prospect",
+      "text": "Ses commandes en cours avec leur statut, et un bouton pour recommander. Et une alerte s'il a des factures en retard, ça nous aiderait beaucoup sur le recouvrement."
+    },
+    {
+      "t": 386,
+      "d": 14,
+      "speaker": "prospect",
+      "text": "Et nous en interne, on aimerait suivre combien de clients utilisent l'espace, et la part des commandes qui passent en ligne. L'objectif c'est d'arriver à quarante pour cent des commandes en ligne d'ici un an."
+    },
+    {
+      "t": 402,
+      "d": 11,
+      "speaker": "commercial",
+      "text": "C'est un bel objectif. Techniquement, il faudra relier l'extranet à votre ERP. Vous savez s'il a une API, ou comment on peut récupérer les données ?"
+    },
+    {
+      "t": 415,
+      "d": 14,
+      "speaker": "prospect",
+      "text": "Il y a une API, oui, notre prestataire ERP nous l'a confirmé, mais il faudra voir ce qu'elle permet. Pour les commandes, il faut qu'elles arrivent directement dans l'ERP, sans ressaisie, c'est le but."
+    },
+    {
+      "t": 430,
+      "d": 6,
+      "speaker": "prospect",
+      "text": "Les articles, les prix et les stocks viennent de l'ERP, c'est lui qui fait foi."
+    },
+    {
+      "t": 438,
+      "d": 4,
+      "speaker": "commercial",
+      "text": "D'accord. Côté calendrier, vous avez une échéance en tête ?"
+    },
+    {
+      "t": 444,
+      "d": 12,
+      "speaker": "prospect",
+      "text": "On aimerait ouvrir l'espace client pour la rentrée de septembre, avec au moins le suivi de commandes et les factures. La commande en ligne pourrait venir dans un deuxième temps."
+    },
+    {
+      "t": 458,
+      "d": 4,
+      "speaker": "commercial",
+      "text": "Et au niveau budget, vous avez une enveloppe ?"
+    },
+    {
+      "t": 464,
+      "d": 15,
+      "speaker": "prospect",
+      "text": "Alors… on n'a pas arrêté de chiffre précis. On a regardé un peu, on pense être entre quarante et soixante mille euros pour la première version. Si c'est plus, il faudra qu'on en parle avec la direction."
+    },
+    {
+      "t": 481,
+      "d": 4,
+      "speaker": "commercial",
+      "text": "C'est noté. Et justement, côté décision, qui valide ?"
+    },
+    {
+      "t": 487,
+      "d": 14,
+      "speaker": "prospect",
+      "text": "C'est notre directeur général, Philippe Aubert, qui signe. Moi je fais la recommandation. On consulte aussi un autre prestataire, et l'éditeur de notre ERP nous a proposé son module de portail, mais il est assez rigide."
+    },
+    {
+      "t": 503,
+      "d": 5,
+      "speaker": "commercial",
+      "text": "Et qu'est-ce qui fera la différence pour vous dans le choix ?"
+    },
+    {
+      "t": 510,
+      "d": 15,
+      "speaker": "prospect",
+      "text": "La simplicité pour nos clients, vraiment, il faut que ça soit utilisable par un électricien sur son téléphone. Et la fiabilité de la liaison avec l'ERP. Et un prestataire qui nous accompagne après la mise en ligne."
+    },
+    {
+      "t": 526,
+      "d": 13,
+      "speaker": "prospect",
+      "text": "Et il faut que les clients se connectent avec leur numéro de compte et un mot de passe, rien de compliqué. Les données restent hébergées en France, c'est une demande de la direction."
+    },
+    {
+      "t": 541,
+      "d": 14,
+      "speaker": "commercial",
+      "text": "Très bien. Je vous propose la suite : je vous montre tout à l'heure une première maquette de l'espace client avec vos couleurs, et on se cale un deuxième rendez-vous pour la présenter à Philippe ?"
+    },
+    {
+      "t": 557,
+      "d": 8,
+      "speaker": "prospect",
+      "text": "Avec plaisir. Le deuxième rendez-vous, on peut le faire dans quinze jours, avec Philippe et notre prestataire ERP si possible."
+    },
+    {
+      "t": 567,
+      "d": 5,
+      "speaker": "commercial",
+      "text": "Parfait, je vous envoie une invitation. Merci à tous les deux."
+    },
+    {
+      "t": 574,
+      "d": 3,
+      "speaker": "prospect",
+      "text": "Merci, bonne fin de journée."
+    }
+  ],
+  "briefPatches": [
+    {
+      "apresSegment": 7,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "secteur",
+            "status": "obtenu",
+            "valeur": "Distribution B2B de matériel électrique pour les professionnels (électriciens, installateurs)",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S6",
+                "citation": "on est distributeur de matériel électrique pour les professionnels"
+              }
+            ]
+          },
+          {
+            "fieldId": "taille",
+            "status": "obtenu",
+            "valeur": "90 personnes, 3 dépôts (Tours, Blois, Châteauroux), environ 1 400 clients actifs",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S6",
+                "citation": "On a trois dépôts, à Tours, Blois et Châteauroux, et on est quatre-vingt-dix personnes en tout"
+              },
+              {
+                "segmentId": "S7",
+                "citation": "à peu près mille quatre cents clients actifs"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 9,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "interlocuteur",
+            "status": "obtenu",
+            "valeur": "Sophie Marchetti, directrice commerciale, porteuse du projet",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S9",
+                "citation": "Je suis directrice commerciale"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 15,
+      "patch": {
+        "nouveauxChamps": [
+          {
+            "id": "appels_service_client",
+            "label": "Appels évitables par jour",
+            "description": "Volume d'appels au service clients sur des questions de suivi",
+            "groupe": "projet",
+            "type": "texte"
+          }
+        ],
+        "updates": [
+          {
+            "fieldId": "type_projet",
+            "status": "obtenu",
+            "valeur": "Extranet / espace client en ligne",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S15",
+                "citation": "un espace client en ligne, un extranet si vous voulez"
+              }
+            ]
+          },
+          {
+            "fieldId": "contexte",
+            "status": "obtenu",
+            "valeur": "Service clients saturé par les appels de suivi (environ 60 par jour) et commandes reçues par mail ou photo, ressaisies à la main",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S11",
+                "citation": "Notre service clients passe ses journées à répondre aux mêmes questions"
+              },
+              {
+                "segmentId": "S12",
+                "citation": "on ressaisit tout"
+              }
+            ]
+          },
+          {
+            "fieldId": "appels_service_client",
+            "status": "obtenu",
+            "valeur": "Environ 60 appels par jour pour du suivi de commande, du stock ou des factures",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S11",
+                "citation": "c'est à peu près soixante appels par jour juste pour ça"
+              }
+            ]
+          },
+          {
+            "fieldId": "existant",
+            "status": "obtenu",
+            "valeur": "Site vitrine et ERP de négoce interne depuis 12 ans (articles, prix, stocks, commandes, factures), sans accès client",
+            "items": [
+              {
+                "nom": "ERP de négoce",
+                "details": "depuis 12 ans, articles, prix, stocks, commandes, factures",
+                "attributs": []
+              },
+              {
+                "nom": "Site vitrine",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S14",
+                "citation": "derrière on a notre ERP de négoce qu'on a depuis douze ans"
+              }
+            ]
+          },
+          {
+            "fieldId": "objectifs",
+            "status": "partiel",
+            "valeur": "Réduire les appels au service clients et permettre aux clients de commander en autonomie",
+            "items": [
+              {
+                "nom": "Réduire les appels de suivi",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Commander en ligne, y compris le soir",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S12",
+                "citation": "ils veulent pouvoir commander le soir, après leur chantier"
+              },
+              {
+                "segmentId": "S15",
+                "citation": "ses livraisons et ses factures, et peut recommander"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "extranet",
+        "typeProjetPreuve": {
+          "segmentId": "S15",
+          "citation": "un espace client en ligne, un extranet si vous voulez"
+        },
+        "resume": "Brenvale veut un extranet où ses clients installateurs suivent leurs commandes, livraisons et factures et recommandent en ligne, pour désengorger le service clients."
+      }
+    },
+    {
+      "apresSegment": 17,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "interlocuteur",
+            "status": "obtenu",
+            "valeur": "Sophie Marchetti (directrice commerciale, porteuse) et Julien Tessier (responsable du service clients / ADV)",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S9",
+                "citation": "Je suis directrice commerciale"
+              },
+              {
+                "segmentId": "S17",
+                "citation": "Julien Tessier, je suis responsable du service clients"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 20,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "extranet_services",
+            "status": "obtenu",
+            "valeur": "Suivre ses commandes, télécharger BL et factures, commander et recommander, voir le stock par dépôt",
+            "items": [
+              {
+                "nom": "Suivi des commandes",
+                "details": "préparée, expédiée, livrée",
+                "attributs": []
+              },
+              {
+                "nom": "Téléchargement des BL et factures",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Commande et recommande",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Disponibilité en stock par dépôt",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S19",
+                "citation": "d'abord suivre ses commandes, avec le statut"
+              },
+              {
+                "segmentId": "S19",
+                "citation": "télécharger ses bons de livraison et ses factures"
+              },
+              {
+                "segmentId": "S20",
+                "citation": "voir la disponibilité en stock par dépôt"
+              }
+            ]
+          },
+          {
+            "fieldId": "modules",
+            "status": "partiel",
+            "valeur": "Suivi de commandes, documents (BL, factures), commande en ligne, stock",
+            "items": [
+              {
+                "nom": "Suivi des commandes",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Documents",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Commande en ligne",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Stock",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S19",
+                "citation": "passer commande, ou refaire une commande à partir d'une ancienne"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 23,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "modules",
+            "status": "obtenu",
+            "valeur": "Suivi de commandes, documents (BL, factures), commande en ligne, stock, tarifs client, demandes de devis",
+            "items": [
+              {
+                "nom": "Suivi des commandes",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Documents",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Commande en ligne",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Stock",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Tarifs client",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Demandes de devis",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S22",
+                "citation": "chaque client a ses propres tarifs négociés"
+              },
+              {
+                "segmentId": "S23",
+                "citation": "puissent faire une demande de devis en ligne"
+              }
+            ]
+          },
+          {
+            "fieldId": "processus",
+            "status": "partiel",
+            "valeur": "Demande de devis en ligne reprise par un commercial ; recommande à partir d'une commande passée",
+            "items": [
+              {
+                "nom": "Demande de devis",
+                "details": "reprise par un commercial",
+                "attributs": []
+              },
+              {
+                "nom": "Recommande",
+                "details": "à partir d'une ancienne commande",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S23",
+                "citation": "qu'un commercial la reprenne derrière"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 26,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "entites",
+            "status": "obtenu",
+            "valeur": "Commande, ligne de commande, facture, article, demande de devis",
+            "items": [
+              {
+                "nom": "Commande",
+                "details": "",
+                "attributs": [
+                  "numéro",
+                  "date",
+                  "dépôt",
+                  "adresse de livraison",
+                  "référence de chantier",
+                  "statut"
+                ]
+              },
+              {
+                "nom": "Ligne de commande",
+                "details": "",
+                "attributs": [
+                  "référence",
+                  "quantité",
+                  "prix"
+                ]
+              },
+              {
+                "nom": "Facture",
+                "details": "",
+                "attributs": [
+                  "montant",
+                  "échéance",
+                  "payée"
+                ]
+              },
+              {
+                "nom": "Article",
+                "details": "",
+                "attributs": [
+                  "référence",
+                  "stock par dépôt",
+                  "prix client"
+                ]
+              },
+              {
+                "nom": "Demande de devis",
+                "details": "",
+                "attributs": [
+                  "chantier",
+                  "commercial"
+                ]
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S25",
+                "citation": "Une commande, c'est un numéro, une date, le dépôt"
+              },
+              {
+                "segmentId": "S25",
+                "citation": "les lignes avec la référence, la quantité et le prix, et le statut"
+              },
+              {
+                "segmentId": "S26",
+                "citation": "il faut le montant, l'échéance, et si elle est payée ou pas"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 29,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "roles",
+            "status": "obtenu",
+            "valeur": "Côté client : patron (tout voir) et chefs d'équipe (commander) ; côté Brenvale : service clients et commerciaux",
+            "items": [
+              {
+                "nom": "Patron de l'entreprise cliente",
+                "details": "",
+                "attributs": [
+                  "voir tout",
+                  "factures",
+                  "encours"
+                ]
+              },
+              {
+                "nom": "Chef d'équipe",
+                "details": "",
+                "attributs": [
+                  "commander"
+                ]
+              },
+              {
+                "nom": "Service clients",
+                "details": "",
+                "attributs": [
+                  "voir l'espace d'un client"
+                ]
+              },
+              {
+                "nom": "Commercial",
+                "details": "",
+                "attributs": [
+                  "valider les devis"
+                ]
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S28",
+                "citation": "le patron de l'entreprise, qui voit tout"
+              },
+              {
+                "segmentId": "S28",
+                "citation": "il faut des droits par utilisateur"
+              },
+              {
+                "segmentId": "S29",
+                "citation": "le service clients et les commerciaux doivent pouvoir voir l'espace d'un client"
+              }
+            ]
+          },
+          {
+            "fieldId": "extranet_public",
+            "status": "obtenu",
+            "valeur": "Clients professionnels (environ 1 400 comptes actifs), plusieurs utilisateurs par entreprise avec des droits différents",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S28",
+                "citation": "il faut des droits par utilisateur"
+              }
+            ]
+          },
+          {
+            "fieldId": "volume_utilisateurs",
+            "status": "partiel",
+            "valeur": "Environ 1 400 entreprises clientes, plusieurs utilisateurs chacune",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S7",
+                "citation": "à peu près mille quatre cents clients actifs"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 31,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "acces",
+            "status": "obtenu",
+            "valeur": "Mobile indispensable (chefs d'équipe sur chantier), ordinateur le soir pour les patrons",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S31",
+                "citation": "Il faut que ça marche bien sur mobile, c'est indispensable"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 34,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "ecrans_prioritaires",
+            "status": "obtenu",
+            "valeur": "Accueil client : commandes en cours, bouton recommander, alerte factures en retard",
+            "items": [
+              {
+                "nom": "Accueil client",
+                "details": "commandes en cours et recommande",
+                "attributs": []
+              },
+              {
+                "nom": "Factures",
+                "details": "alerte retards",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S33",
+                "citation": "Ses commandes en cours avec leur statut, et un bouton pour recommander"
+              }
+            ]
+          },
+          {
+            "fieldId": "indicateurs",
+            "status": "obtenu",
+            "valeur": "Clients actifs sur l'espace, part des commandes en ligne (objectif 40 % en un an), factures en retard",
+            "items": [
+              {
+                "nom": "Clients utilisant l'espace",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Part des commandes en ligne",
+                "details": "objectif 40 %",
+                "attributs": []
+              },
+              {
+                "nom": "Factures en retard",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S34",
+                "citation": "combien de clients utilisent l'espace, et la part des commandes qui passent en ligne"
+              }
+            ]
+          },
+          {
+            "fieldId": "objectifs",
+            "status": "obtenu",
+            "valeur": "Réduire les appels au service clients, commandes en ligne (40 % en un an), meilleur recouvrement",
+            "items": [
+              {
+                "nom": "Réduire les appels de suivi",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "40 % des commandes en ligne en un an",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Améliorer le recouvrement",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S34",
+                "citation": "arriver à quarante pour cent des commandes en ligne d'ici un an"
+              },
+              {
+                "segmentId": "S33",
+                "citation": "ça nous aiderait beaucoup sur le recouvrement"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 37,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "integrations",
+            "status": "obtenu",
+            "valeur": "ERP de négoce via son API : commandes envoyées sans ressaisie ; articles, prix et stocks lus dans l'ERP",
+            "items": [
+              {
+                "nom": "ERP de négoce",
+                "details": "API à vérifier, commandes et catalogue",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S36",
+                "citation": "Il y a une API, oui"
+              },
+              {
+                "segmentId": "S36",
+                "citation": "il faut qu'elles arrivent directement dans l'ERP, sans ressaisie"
+              }
+            ]
+          },
+          {
+            "fieldId": "extranet_donnees",
+            "status": "obtenu",
+            "valeur": "L'ERP fait foi : articles, prix et stocks",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S37",
+                "citation": "Les articles, les prix et les stocks viennent de l'ERP"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 39,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "delai",
+            "status": "obtenu",
+            "valeur": "Ouverture à la rentrée de septembre (suivi de commandes et factures), commande en ligne dans un second temps",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S39",
+                "citation": "On aimerait ouvrir l'espace client pour la rentrée de septembre"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 41,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "budget",
+            "status": "partiel",
+            "valeur": "Entre 40 et 60 k€ pour la première version (pas de chiffre arrêté)",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S41",
+                "citation": "on pense être entre quarante et soixante mille euros pour la première version"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 43,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "decideurs",
+            "status": "obtenu",
+            "valeur": "Philippe Aubert, directeur général, signe ; Sophie Marchetti recommande",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S43",
+                "citation": "C'est notre directeur général, Philippe Aubert, qui signe"
+              }
+            ]
+          },
+          {
+            "fieldId": "concurrence",
+            "status": "obtenu",
+            "valeur": "Un autre prestataire consulté, et le module portail de l'éditeur de l'ERP (jugé rigide)",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S43",
+                "citation": "On consulte aussi un autre prestataire"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 46,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "criteres",
+            "status": "obtenu",
+            "valeur": "Simplicité sur mobile pour les clients, fiabilité de la liaison ERP, accompagnement après la mise en ligne",
+            "items": [
+              {
+                "nom": "Simplicité pour les clients",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Fiabilité de la liaison ERP",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Accompagnement",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S45",
+                "citation": "La simplicité pour nos clients"
+              },
+              {
+                "segmentId": "S45",
+                "citation": "la fiabilité de la liaison avec l'ERP"
+              }
+            ]
+          },
+          {
+            "fieldId": "contraintes",
+            "status": "obtenu",
+            "valeur": "Connexion simple (numéro de compte et mot de passe), hébergement en France",
+            "items": [
+              {
+                "nom": "Connexion par numéro de compte",
+                "details": "",
+                "attributs": []
+              },
+              {
+                "nom": "Hébergement en France",
+                "details": "",
+                "attributs": []
+              }
+            ],
+            "preuves": [
+              {
+                "segmentId": "S46",
+                "citation": "se connectent avec leur numéro de compte et un mot de passe"
+              },
+              {
+                "segmentId": "S46",
+                "citation": "Les données restent hébergées en France"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    },
+    {
+      "apresSegment": 48,
+      "patch": {
+        "nouveauxChamps": [],
+        "updates": [
+          {
+            "fieldId": "prochaine_etape",
+            "status": "obtenu",
+            "valeur": "Second rendez-vous dans quinze jours avec Philippe Aubert et le prestataire ERP",
+            "items": [],
+            "preuves": [
+              {
+                "segmentId": "S48",
+                "citation": "on peut le faire dans quinze jours, avec Philippe et notre prestataire ERP"
+              }
+            ]
+          }
+        ],
+        "typeProjet": "",
+        "typeProjetPreuve": null,
+        "resume": ""
+      }
+    }
+  ]
+}

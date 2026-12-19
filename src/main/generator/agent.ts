@@ -9,7 +9,11 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { query } from '@anthropic-ai/claude-agent-sdk'
+import type { JournalEntry } from '@shared/types'
 import { type ClaudeCli, explainFailure, parseResult, runClaude } from '../claude-code/cli'
+
+/** Événement du journal émis par l'agent (l'horodatage est ajouté par la session). */
+export type AgentEvent = Omit<JournalEntry, 'at'>
 
 export interface AgentRunOptions {
   backend: 'api' | 'claude-code'
@@ -21,6 +25,8 @@ export interface AgentRunOptions {
   prompt: string
   timeoutMs: number
   onActivity: (text: string) => void
+  /** Chaque action de Claude (texte, lecture, écriture, recherche), pour le journal en direct. */
+  onEvent?: (e: AgentEvent) => void
   signal?: AbortSignal
 }
 
@@ -59,12 +65,21 @@ interface AgentMessage {
   message?: { content?: { type: string; name?: string; input?: unknown; text?: string }[] }
 }
 
-class Tracker {
+/** Extrait court d'un contenu écrit par Claude, pour le journal. */
+export function excerpt(text: string | undefined, max = 700): string | undefined {
+  if (!text) return undefined
+  const t = text.replace(/\r/g, '').replace(/^\n+|\s+$/g, '')
+  if (!t) return undefined
+  return t.length > max ? `${t.slice(0, max)}\n…` : t
+}
+
+export class Tracker {
   files = new Set<string>()
   summary = ''
   constructor(
     private cwd: string,
-    private onActivity: (t: string) => void
+    private onActivity: (t: string) => void,
+    private onEvent: (e: AgentEvent) => void = () => {}
   ) {}
 
   rel(p: string): string {
@@ -76,15 +91,27 @@ class Tracker {
     if (msg.type === 'assistant') {
       for (const block of msg.message?.content ?? []) {
         if (block.type === 'tool_use') {
-          const input = (block.input ?? {}) as { file_path?: string }
-          if ((block.name === 'Edit' || block.name === 'Write') && input.file_path) {
-            this.files.add(this.rel(input.file_path))
-            this.onActivity(`${block.name === 'Write' ? 'Écrit' : 'Modifie'} ${this.rel(input.file_path)}`)
-          } else if (block.name === 'Read' && input.file_path) {
-            this.onActivity(`Lit ${this.rel(input.file_path)}`)
+          const input = (block.input ?? {}) as { file_path?: string; content?: string; new_string?: string; old_string?: string; pattern?: string; path?: string; edits?: { new_string?: string }[] }
+          const file = input.file_path ? this.rel(input.file_path) : ''
+          if ((block.name === 'Edit' || block.name === 'Write' || block.name === 'MultiEdit') && file) {
+            this.files.add(file)
+            const verbe = block.name === 'Write' ? 'Écrit' : 'Modifie'
+            this.onActivity(`${verbe} ${file}`)
+            const code = block.name === 'Write' ? input.content : block.name === 'MultiEdit' ? input.edits?.map((e) => e.new_string ?? '').join('\n…\n') : input.new_string
+            this.onEvent({ type: 'ecriture', texte: `${verbe} ${file}`, detail: excerpt(code) })
+          } else if (block.name === 'Read' && file) {
+            this.onActivity(`Lit ${file}`)
+            this.onEvent({ type: 'lecture', texte: `Lit ${file}` })
+          } else if (block.name === 'Glob' || block.name === 'Grep') {
+            const what = input.pattern ?? ''
+            this.onActivity(`Cherche ${what}`)
+            this.onEvent({ type: 'recherche', texte: `${block.name === 'Grep' ? 'Cherche dans le code' : 'Liste les fichiers'} : ${what}${input.path ? ` (${this.rel(input.path)})` : ''}` })
+          } else if (block.name) {
+            this.onEvent({ type: 'info', texte: `Outil ${block.name}` })
           }
         } else if (block.type === 'text' && block.text?.trim()) {
           this.summary = block.text.trim()
+          this.onEvent({ type: 'pensee', texte: excerpt(this.summary, 600) ?? '' })
         }
       }
     } else if (msg.type === 'result') {
@@ -107,7 +134,7 @@ async function runWithSdk(o: AgentRunOptions): Promise<AgentRunResult> {
   const abort = new AbortController()
   const timer = setTimeout(() => abort.abort(), o.timeoutMs)
   o.signal?.addEventListener('abort', () => abort.abort())
-  const tracker = new Tracker(o.cwd, o.onActivity)
+  const tracker = new Tracker(o.cwd, o.onActivity, o.onEvent)
   try {
     const env: Record<string, string | undefined> = { ...process.env, ANTHROPIC_API_KEY: o.apiKey }
     // Ne pas hériter d'une éventuelle session Claude Code parente.
@@ -145,7 +172,7 @@ async function runWithSdk(o: AgentRunOptions): Promise<AgentRunResult> {
 
 async function runWithClaudeCode(o: AgentRunOptions): Promise<AgentRunResult> {
   if (!o.cli) return { ok: false, message: 'Claude Code introuvable sur ce poste.', filesTouched: [] }
-  const tracker = new Tracker(o.cwd, o.onActivity)
+  const tracker = new Tracker(o.cwd, o.onActivity, o.onEvent)
   let final: AgentRunResult | undefined
   const args = [
     '-p',

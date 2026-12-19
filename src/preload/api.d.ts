@@ -1,4 +1,4 @@
-import type { AppData, KeysStatus, MaquettePage, NouveauRdvInput, Prospect, Rdv, ScenarioInfo, SessionState, Settings, Speaker, TemplateInfo, UpdateState } from '../shared/types'
+import type { AppData, DemoMode, KeysStatus, RediffusionInfo, MaquettePage, NouveauRdvInput, Prospect, Rdv, ScenarioInfo, SessionState, Settings, Speaker, TemplateInfo, UpdateState } from '../shared/types'
 
 export type RdvPatch = Partial<Pick<Rdv, 'debut' | 'dureeMin' | 'lienVisio' | 'contexte' | 'notes' | 'interlocuteurs' | 'templateChoisi'>>
 export type ProspectPatch = Partial<Pick<Prospect, 'nom' | 'siteUrl' | 'secteur' | 'notes' | 'interlocuteurs'>>
@@ -22,7 +22,16 @@ export interface AutoBuildApi {
   getKeysStatus(): Promise<KeysStatus & { chiffrement: boolean }>
   setKey(name: 'anthropic' | 'gemini', value: string): Promise<KeysStatus & { chiffrement: boolean }>
   testKeys(): Promise<{ anthropic?: string; gemini?: string }>
-  testClaudeCode(): Promise<{ ok: boolean; message: string; path?: string }>
+  testClaudeCode(): Promise<{ ok: boolean; message: string; path?: string; version?: string }>
+  /** Claude Code installé sur ce poste ? (chemin, version, commande d'installation officielle) */
+  claudeCodeStatus(): Promise<{ installe: boolean; chemin?: string; version?: string; commande: string }>
+  /** Ouvre le terminal du système : installation officielle, ou lancement de Claude Code pour se connecter. */
+  claudeCodeTerminal(action: 'installer' | 'connecter'): Promise<{ ok: boolean; commande: string; message: string }>
+
+  listRediffusions(scenarioId?: string): Promise<RediffusionInfo[]>
+  deleteRediffusion(id: string): Promise<void>
+  /** Démo : mode (direct avec Claude, rediffusion, aperçu sans IA) et vitesse, avant le lancement. */
+  setDemoOptions(mode: DemoMode, speed: number, rediffusionId?: string): Promise<void>
 
   listScenarios(): Promise<ScenarioInfo[]>
   listTemplates(): Promise<TemplateInfo[]>

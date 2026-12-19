@@ -2,6 +2,7 @@
   "id": "ternovia-chantiers",
   "titre": "Ternovia — pilotage de chantiers (travaux publics)",
   "description": "Faux R1 d'environ 9 minutes : une entreprise de travaux publics (85 salariés, 3 agences) veut remplacer ses fichiers Excel par une application de suivi des chantiers, des heures et des engins. Entreprise et personnes fictives.",
+  "typeProjet": "app-metier",
   "prospect": {
     "nom": "Ternovia",
     "url": "site/index.html",

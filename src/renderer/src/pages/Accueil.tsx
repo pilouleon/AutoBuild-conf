@@ -8,6 +8,7 @@ import { href } from '../lib/router'
 import { Page } from '../shell/Shell'
 import { Icon } from '../ui/icons'
 import { Card, Empty, Logo, StatutBadge, StepIcon, cx } from '../ui/kit'
+import { ConnecteurClaude } from './ConnecteurClaude'
 import { Agence, Diagnostic, Ia, Profil, Son } from './Reglages'
 
 export function Accueil({ onStart, onNew, onDemo }: { onStart: (id: string) => void; onNew: () => void; onDemo: () => void }) {
@@ -277,10 +278,10 @@ function Bienvenue({ onNew, onDemo }: { onNew: () => void; onDemo: () => void })
           <section className="card" style={{ padding: 18 }} aria-label="Démonstration">
             <b>Juste regarder d’abord ?</b>
             <p className="small muted" style={{ marginTop: 4 }}>
-              Le mode démo rejoue un vrai rendez-vous (entreprise de travaux publics fictive), sans clé API ni micro. Comptez 2 minutes en ×20.
+              Quatre faux rendez-vous client–commercial rejoués : avec Claude Code connecté, Claude code vraiment la maquette sous vos yeux. Sans IA, un aperçu en 2 minutes.
             </p>
             <button className="btn primary" style={{ marginTop: 12, width: '100%' }} onClick={onDemo}>
-              <Icon name="play" size={16} /> Lancer la démonstration
+              <Icon name="play" size={16} /> Choisir une démonstration
             </button>
           </section>
         </aside>
@@ -294,7 +295,12 @@ function Bienvenue({ onNew, onDemo }: { onNew: () => void; onDemo: () => void })
               <Agence s={s} setS={setS} />
             </>
           )}
-          {etape.id === 'ia' && <Ia s={s} setS={setS} />}
+          {etape.id === 'ia' && (
+            <>
+              <Ia s={s} setS={setS} />
+              {s.claude.mode === 'claude-code' && <ConnecteurClaude />}
+            </>
+          )}
           {etape.id === 'son' && <Son s={s} setS={setS} />}
           {etape.id === 'verifications' && <Diagnostic s={s} />}
           <div className="row" style={{ justifyContent: 'space-between', paddingTop: 4 }}>

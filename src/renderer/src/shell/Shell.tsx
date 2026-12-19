@@ -5,6 +5,7 @@ import { progress } from '@shared/brief/schema'
 import { installUpdate, isLive, nextRdv, past, prospectOf, upcoming, useApp } from '../lib/data'
 import { dateCourte, duree, heure, initiales, jour, relatif, typeLabel } from '../lib/format'
 import { type Route, go, href } from '../lib/router'
+import { etatClaudeCode } from '../pages/ConnecteurClaude'
 import { Icon } from '../ui/icons'
 import { Logo, cx, useEscape } from '../ui/kit'
 import { PARAM_GROUPS } from './sections'
@@ -41,6 +42,7 @@ export function Sidebar({ route, onStart, onDemo }: { route: Route; onStart: (rd
   const avenir = upcoming(data)
   const prochains = avenir.filter((r) => Date.parse(r.debut) + r.dureeMin * 60_000 > Date.now()).slice(0, 3)
   const iaOk = !!keys?.claude && !!keys?.gemini
+  const ccEtat = etatClaudeCode(!!keys?.claudeCodePath, settings.claude.mode === 'claude-code' && !!settings.claude.verifie)
   const agence = settings.agence.nom || 'Mon agence'
   return (
     <nav className="sidebar" aria-label="Navigation principale">
@@ -122,6 +124,14 @@ export function Sidebar({ route, onStart, onDemo }: { route: Route; onStart: (rd
         </div>
       )}
       <div className="sb-bottom">
+        <a href={href({ page: 'parametres', section: 'claude-code' })} className={cx('nav-item', active === 'parametres' && route.page === 'parametres' && route.section === 'claude-code' && 'on')} title="Connecter Claude Code (votre abonnement Claude)">
+          <Icon name="plug" />
+          Claude Code
+          <span className="row" style={{ marginLeft: 'auto', gap: 6, fontSize: 11, color: 'var(--ink-3)' }}>
+            <span className={cx('dot', ccEtat === 'connecte' ? 'ok' : 'warn')} />
+            {ccEtat === 'connecte' ? 'connecté' : ccEtat === 'installe' ? 'à vérifier' : 'à connecter'}
+          </span>
+        </a>
         <button className="nav-item" onClick={onDemo} disabled={isLive(live)}>
           <Icon name="play" />
           Mode démo
@@ -311,7 +321,7 @@ export function LiveBanner() {
   const rdv = data.rdvs.find((r) => r.id === live.rdvId)
   const nom = live.brand?.nomEntreprise ?? live.prospect.nom
   const t = live.transcription
-  const etat = live.simulation ? `Démonstration ×${live.simulation.speed}` : t.alerte ? t.alerte : t.status === 'actif' ? 'Son OK · transcription OK' : t.status === 'erreur' ? 'Transcription en erreur' : ''
+  const etat = live.simulation ? (live.simulation.mode === 'direct' ? 'Démonstration · Claude code en direct' : live.simulation.mode === 'rediffusion' ? `Rediffusion ×${live.simulation.speed}` : `Aperçu sans IA ×${live.simulation.speed}`) : t.alerte ? t.alerte : t.status === 'actif' ? 'Son OK · transcription OK' : t.status === 'erreur' ? 'Transcription en erreur' : ''
   return (
     <div className={cx('live-banner', live.pause && 'pause')} role="status">
       <span className="row">
@@ -328,11 +338,13 @@ export function LiveBanner() {
           Brief {progress(live.brief).pct} %
         </a>
       )}
-      <button className="pill" onClick={() => void window.autobuild.showWidget()}>
-        Réafficher la checklist
-      </button>
+      {!live.simulation && (
+        <button className="pill" onClick={() => void window.autobuild.showWidget()}>
+          Réafficher la checklist
+        </button>
+      )}
       {live.phase === 'ecoute' && (
-        <button className="pill solid" onClick={() => void window.autobuild.finishLive(true)}>
+        <button className="pill solid" onClick={() => void window.autobuild.finishLive(!live.simulation)}>
           Terminer
         </button>
       )}

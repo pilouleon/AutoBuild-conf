@@ -1,7 +1,7 @@
 {
   "name": "autobuild-conf",
   "productName": "AutoBuild",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Maquette sur-mesure générée pendant le rendez-vous prospect",
   "private": true,
   "main": "out/main/index.js",
@@ -15,6 +15,7 @@
     "test": "vitest run",
     "demo:headless": "tsx --tsconfig tsconfig.node.json scripts/demo-headless.ts",
     "test:app": "npm run build && node scripts/e2e-electron.cjs",
+    "test:demo": "npm run build && node scripts/e2e-demo.cjs",
     "dist:mac": "npm run build && electron-builder --mac --publish never",
     "dist:win": "npm run build && electron-builder --win --publish never",
     "test:audio": "npm run build && node scripts/e2e-audio.cjs",
